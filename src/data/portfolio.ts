@@ -265,6 +265,14 @@ export const rationalePoints: RationalePoint[] = [
     },
   },
   {
+    icon: Sparkles,
+    title: { he: "התאמה אישית", en: "Personalization" },
+    text: {
+      he: "אנחנו משתמשים ב-AI כדי להגיב לבחירות של כל שחקן ושחקנית: העולם, הדילמות והמשוב מתאימים את עצמם ומתפתחים יחד עם השחקן ועם הבחירות שלו.",
+      en: "We use AI to respond to each player's choices: the world, the dilemmas and the feedback adapt and evolve along with the player and their decisions.",
+    },
+  },
+  {
     icon: FlaskConical,
     title: { he: "מחקר, למידה ועיצוב", en: "Research, Learning, and Design" },
     text: {

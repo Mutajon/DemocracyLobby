@@ -581,7 +581,7 @@ function AppContent() {
             </h2>
           </div>
 
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
+          <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {rationalePoints.map((point, index) => {
               const Icon = point.icon;
               const elementId = `element.rationale.${index}`;
