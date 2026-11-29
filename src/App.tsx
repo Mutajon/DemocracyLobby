@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -7,6 +7,7 @@ import {
   Globe2,
   Mail,
   Menu,
+  MonitorPlay,
   PencilLine,
   RotateCcw,
   X,
@@ -315,10 +316,59 @@ function TextEditorModal({ activeEdit, language, onClose, overrides, updateText 
   );
 }
 
+/** Full-screen overlay that plays one game's demo from the showreel at /demo/. */
+function DemoOverlay({ scene, language, gameName, title, onClose }: { scene: string; language: "he" | "en"; gameName: string; title: string; onClose: () => void }) {
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const [loaded, setLoaded] = useState(false);
+  // The language is fixed when the overlay opens; the demo has its own language switch.
+  const [src] = useState(() => `/demo/index.html?embed=1&lang=${language}&title=${encodeURIComponent(gameName)}#${scene}`);
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin === window.location.origin && event.data?.type === "dgl-demo-close") onClose();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("message", onMessage);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("message", onMessage);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  return (
+    <div className="demo-overlay fixed inset-0 z-[100] bg-[#0c0e13]" role="dialog" aria-modal="true" aria-label={title}>
+      {!loaded && (
+        <div className="absolute inset-0 grid place-items-center" aria-hidden="true">
+          <div className="size-10 animate-spin rounded-full border-4 border-white/15 border-t-[#f7d96b]" />
+        </div>
+      )}
+      <iframe
+        ref={frameRef}
+        src={src}
+        title={title}
+        className={`size-full border-0 transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
+        allow="fullscreen"
+        onLoad={() => {
+          setLoaded(true);
+          frameRef.current?.focus();
+        }}
+      />
+    </div>
+  );
+}
+
 function AppContent() {
   const { t, language, setLanguage, dir } = useLangs();
   const [activeGameId, setActiveGameId] = useState<GameId>("amazen");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(false);
+  const closeDemo = useCallback(() => setDemoOpen(false), []);
   const [isLocalHost] = useState(() =>
     typeof window !== "undefined" && ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname)
   );
@@ -678,6 +728,16 @@ function AppContent() {
                     {e(activeHref ? "games.playGame" : "games.linkPending", l(activeHref ? uiText.playGame : uiText.linkPending))}
                     {activeHref && <ArrowUpRight size={18} />}
                   </a>
+                  {activeGame.demo && (
+                    <button
+                      type="button"
+                      className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/28 bg-white/8 px-5 py-4 text-base font-black text-white transition hover:-translate-y-0.5 hover:border-[#f7d96b] hover:text-[#f7d96b]"
+                      onClick={() => setDemoOpen(true)}
+                    >
+                      <MonitorPlay size={18} />
+                      {e("games.watchDemo", l(uiText.watchDemo))}
+                    </button>
+                  )}
                 </div>
               </div>
             </article>}
@@ -783,6 +843,16 @@ function AppContent() {
             </button>
           )}
         </div>
+      )}
+      {demoOpen && activeGame.demo && (
+        <DemoOverlay
+          key={`${activeGame.id}-${language}`}
+          scene={activeGame.demo}
+          language={language}
+          gameName={overrides[`${language}.game.${activeGame.id}.title.hero`] ?? l(activeGame.title)}
+          title={`${overrides[`${language}.game.${activeGame.id}.title.hero`] ?? l(activeGame.title)} · ${l(uiText.demoTitle)}`}
+          onClose={closeDemo}
+        />
       )}
       <TextEditorModal activeEdit={activeEdit} language={language} onClose={() => setActiveEdit(null)} overrides={overrides} updateText={updateText} />
     </main>

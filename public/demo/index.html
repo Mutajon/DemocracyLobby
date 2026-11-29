@@ -1,0 +1,2012 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"></head><body>
+<title>Democracy Games Lab Showreel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Rubik:wght@400;500;700;800&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700;900&family=Secular+One&family=Outfit:wght@400;600;800;900&family=Dancing+Script:wght@700&display=swap">
+<style>
+/* A presenter deck: a fixed chapter bar on top, one full-height scene at a time.
+   Each system's two scenes (brief + demo) wear that system's own palette and type.
+   Hebrew mode sets dir=rtl on <html>; layout uses logical properties throughout. */
+:root{
+  color-scheme:dark;
+  --ink:#0c0e13; --ink-2:#141821; --line:rgba(226,232,255,.10); --text:#ebe9e4; --muted:#9ba1ae;
+  --c-amazen:#f5c242; --c-pluribus:#f0b35b; --c-safe:#39d5d8; --c-sanction:#e95a47;
+  --f-display:"Bricolage Grotesque",Rubik,ui-sans-serif,system-ui,sans-serif;
+  --f-body:Inter,Heebo,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",Rubik,ui-monospace,Menlo,monospace;
+  --f-serif:"Cormorant Garamond","Frank Ruhl Libre",Georgia,serif;
+  --bar:58px;
+}
+html,body{height:100%}
+body{background:var(--ink);color:var(--text);font-family:var(--f-body);font-size:15px;line-height:1.55;overflow:hidden}
+*{box-sizing:border-box}
+[dir=rtl] *{letter-spacing:0!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ── chapter bar ── */
+.bar{position:fixed;inset:0 0 auto;height:calc(var(--bar) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;align-items:center;gap:14px;background:rgba(12,14,19,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:50}
+.brand{font-family:var(--f-display);font-weight:800;letter-spacing:-.01em;font-size:16px;white-space:nowrap;display:flex;align-items:center;gap:10px;background:none;border:0;padding:0}
+.brand i{display:grid;grid-template-columns:repeat(2,7px);gap:2px}
+.brand i b{width:7px;height:7px;border-radius:2px;display:block}
+.chapters{display:flex;gap:4px;margin-inline:auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.chapters::-webkit-scrollbar{display:none}
+.chap{background:none;border:1px solid transparent;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:8px}
+.chap:hover{color:var(--text)}
+.chap[aria-current="true"]{color:var(--text);border-color:var(--line);background:rgba(255,255,255,.05)}
+.chap .dot{width:7px;height:7px;border-radius:50%;background:var(--dc,#888)}
+.chap .pips{display:flex;gap:3px}
+.chap .pips span{width:12px;height:3px;border-radius:2px;background:rgba(255,255,255,.18)}
+.chap .pips span.on{background:var(--dc,#fff)}
+.nav{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.nav>button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);display:grid;place-items:center}
+.nav>button:disabled{opacity:.3;cursor:default}
+[dir=rtl] .nav svg{transform:scaleX(-1)}
+.nav .count{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:44px;text-align:center}
+.nav .lang{width:auto;padding:0 12px;font-size:13px;font-weight:600;font-family:Heebo,var(--f-body);color:#fff;background:rgba(255,255,255,.1)}
+@media (max-width:860px){.chap .label{display:none}.chap{padding:6px 8px}.brand span{display:none}}
+
+/* ── scenes ── */
+main{position:fixed;inset:calc(var(--bar) + env(safe-area-inset-top,0px)) 0 0 0}
+.scene{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.scene>.wrap{min-height:100%;padding-block:clamp(20px,4vh,44px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(clamp(20px,4vh,44px) + env(safe-area-inset-bottom,0px))}
+.scene.enter>.wrap>*{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.inner{max-width:1180px;margin-inline:auto}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* ── slideshow (brief screens) ── */
+.ss{position:relative;border-radius:20px;overflow:hidden;background:#05060a;aspect-ratio:4/3.5;max-height:74vh;width:100%;isolation:isolate}
+.ss-slide{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.6s ease}
+.ss-slide.on{opacity:1;z-index:1}
+.ss-bg{position:absolute;inset:-30px;background:center/cover no-repeat;filter:blur(22px) brightness(.45) saturate(1.2)}
+.ss-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 45%}
+.ss-slide img.cover{object-fit:cover}
+.ss-slide.on img{animation:kb 11s ease-out both}
+.ss-slide:nth-child(even).on img{transform-origin:40% 60%}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
+.ss-slide figcaption{position:absolute;inset-inline-start:14px;bottom:44px;max-width:calc(100% - 28px);padding:6px 12px;border-radius:10px;background:rgba(0,0,0,.66);backdrop-filter:blur(6px);font-size:13px;font-weight:500;color:#fff}
+.ss-dots{position:absolute;inset-inline:0;bottom:14px;display:flex;justify-content:center;gap:6px;z-index:3}
+.ss-dots button{width:22px;height:4px;border-radius:2px;border:0;padding:0;background:rgba(255,255,255,.3)}
+.ss-dots button.on{background:#fff}
+
+/* ── cover ── */
+.cover{background:radial-gradient(1200px 600px at 85% -10%,rgba(240,179,91,.10),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(57,213,216,.08),transparent 60%),var(--ink)}
+.cover .grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media (max-width:960px){.cover .grid{grid-template-columns:1fr}}
+.cover h1{font-family:var(--f-display);font-weight:800;font-size:clamp(32px,4.6vw,60px);line-height:1.04;letter-spacing:-.025em;margin:14px 0 18px;text-wrap:balance}
+.cover h1 em{font-style:normal;background:linear-gradient(90deg,var(--c-amazen),var(--c-pluribus) 35%,var(--c-safe) 70%,var(--c-sanction));-webkit-background-clip:text;background-clip:text;color:transparent}
+[dir=rtl] .cover h1 em{background-image:linear-gradient(270deg,var(--c-amazen),var(--c-pluribus) 35%,var(--c-safe) 70%,var(--c-sanction))}
+.cover .lead{font-size:17px;color:#cfd2da;max-width:54ch;margin:0 0 24px}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:640px){.why{grid-template-columns:1fr}}
+.why div{border-top:1px solid var(--line);padding-top:12px}
+.why b{display:block;font-family:var(--f-display);font-size:15px;margin-bottom:4px}
+.why p{margin:0;color:var(--muted);font-size:13.5px}
+.syscards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.syscard{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3.3;text-align:start;padding:0;background:#000;display:block;max-width:100%}
+.syscard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.72;transition:transform .6s,opacity .3s}
+.syscard:hover img{transform:scale(1.04);opacity:.9}
+.syscard .cap{position:absolute;inset:auto 0 0 0;padding:14px 14px 13px;background:linear-gradient(transparent,rgba(0,0,0,.86) 40%)}
+.syscard .cap b{display:block;font-family:var(--f-display);font-size:18px;line-height:1.1}
+.syscard .cap span{font-size:12.5px;color:#d3d3d3;display:block;margin-top:3px}
+.syscard .tag{position:absolute;top:12px;inset-inline-start:12px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.6);color:var(--tc)}
+.howto{margin-top:22px;font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kbd{font-family:var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 7px;color:var(--text);font-size:12px}
+.team{margin-top:24px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--muted)}
+.team b{color:var(--text);font-weight:600}
+
+/* ── shared brief layout (each theme restyles it) ── */
+.brief .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,52px);align-items:center}
+@media (max-width:960px){.brief .grid{grid-template-columns:1fr}}
+.brief h2{margin:10px 0 6px;line-height:1;text-wrap:balance}
+.brief .tagline{margin:0 0 22px;font-size:18px}
+.blk{padding:15px 17px;border-radius:14px;margin:0 0 18px}
+.blk small{display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.72;margin-bottom:6px}
+.blk p{margin:0;font-size:14.5px;opacity:.88}
+.blk p.q{font-size:17px;font-weight:700;opacity:1;margin-top:8px;line-height:1.4}
+.brief h3{font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px;font-family:var(--f-mono);font-weight:700}
+.news{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.news li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.news li i{font-style:normal;font-family:var(--f-mono);font-size:12px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center}
+.news li b{display:block}
+.news li span{opacity:.8;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.chips span{font-family:var(--f-mono);font-size:11.5px;padding:4px 10px;border-radius:999px;border:1px solid currentColor;opacity:.75}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:18px;border:0;border-radius:14px;padding:13px 20px;font-weight:700}
+.live{font-family:var(--f-mono);font-size:12px;opacity:.7;margin-top:12px;display:block;word-break:break-all}
+.live a{color:inherit}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.demo-title{margin:0;font-weight:800;font-size:22px}
+.restart{border-radius:10px;padding:7px 12px;font-size:12.5px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+.note{font-size:12px;opacity:.7;margin-top:14px}
+
+/* ════════ aMAZE Yourself ════════ */
+.t-am{--a:#f5c242;--glass:rgba(24,22,48,.72);--glass-b:rgba(160,150,255,.16);--tx:#eef0ff;--mut:#a9abc9;font-family:Inter,Heebo,var(--f-body);color:var(--tx);
+  background:linear-gradient(180deg,rgba(9,22,44,.78),rgba(22,15,52,.94)),url(assets/am-skyline.webp) center bottom/cover no-repeat,#0b1630}
+.t-am h2{font-weight:800;font-size:clamp(34px,5vw,58px);letter-spacing:-.03em;color:var(--a);text-shadow:0 6px 30px rgba(245,194,66,.25)}
+.t-am .tagline{color:#c7cbe6}
+.t-am .blk{background:rgba(245,194,66,.08);border:1px solid rgba(245,194,66,.3)}
+.t-am h3,.t-am .chips{color:var(--a)}
+.t-am .news li i{background:rgba(245,194,66,.14);color:var(--a)}
+.t-am .cta,.am-btn{background:linear-gradient(90deg,#fcd34d,#f59e0b);color:#1a1405;border:0;border-radius:12px;font-weight:700}
+.t-am .demo-title{color:var(--a)}
+.am-btn{padding:11px 18px}
+.am-shell{max-width:880px;margin-inline:auto}
+.am-panel{background:var(--glass);border:1px solid var(--glass-b);border-radius:18px;backdrop-filter:blur(10px)}
+.am-worlds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.am-worlds{grid-template-columns:1fr}}
+.am-world{text-align:start;padding:0;overflow:hidden;border-radius:18px;border:1px solid var(--glass-b);background:var(--glass);transition:transform .2s,border-color .2s}
+.am-world:hover{transform:translateY(-3px);border-color:rgba(245,194,66,.6)}
+.am-world .img{height:150px;background-size:cover;background-position:center}
+.am-world .b{padding:14px}
+.am-world small{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#f59e0b;font-weight:700}
+.am-world strong{display:block;font-size:18px;margin:2px 0}
+.am-world .sys{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--a);background:rgba(245,194,66,.1);border:1px solid rgba(245,194,66,.3);border-radius:6px;padding:2px 7px;margin:4px 0 6px}
+.am-world p{margin:0;font-size:13px;color:var(--mut);font-style:italic}
+.am-hud{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center;margin-bottom:10px}
+.am-res{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:14px;background:rgba(10,12,30,.8);border:1px solid var(--glass-b)}
+.am-res .ic{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:14px}
+.am-res small{display:block;font-size:11px;color:var(--mut);line-height:1}
+.am-res b{font-size:17px;font-variant-numeric:tabular-nums}
+.am-avatar{justify-self:end;width:54px;height:54px;border-radius:12px;background-size:cover;background-position:center top;border:1px solid var(--glass-b)}
+.am-support{padding:12px;display:grid;gap:8px;margin-bottom:12px;scroll-margin-top:12px;transition:box-shadow .4s}
+.am-support.glow{box-shadow:0 0 0 1px rgba(245,194,66,.55),0 0 40px rgba(245,194,66,.15)}
+.am-support .lab{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);padding-inline-start:4px}
+.am-row{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);transition:box-shadow .5s,background .5s}
+.am-row.up{background:rgba(74,222,128,.07);box-shadow:inset 0 0 0 1px rgba(74,222,128,.4)}
+.am-row.dn{background:rgba(248,113,113,.07);box-shadow:inset 0 0 0 1px rgba(248,113,113,.4)}
+.am-row .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.am-rmain{flex:1;min-width:0}
+.am-rtop{display:flex;align-items:center;gap:10px;min-height:30px}
+.am-rtop b{font-weight:600;white-space:nowrap}
+.am-pct{font-size:13px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-variant-numeric:tabular-nums;min-width:46px;text-align:center}
+.am-bar{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden;min-width:30px}
+.am-bar span{display:block;height:100%;border-radius:3px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.am-arrow{font-size:13px;width:14px;text-align:center}
+.am-row.up .am-arrow{color:#4ade80;animation:bob 1.1s ease-in-out infinite}
+.am-row.dn .am-arrow{color:#f87171;animation:bobd 1.1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes bobd{50%{transform:translateY(3px)}}
+.am-delta{font-size:12.5px;font-weight:800;min-width:34px;text-align:end;font-variant-numeric:tabular-nums}
+.am-row.up .am-delta{color:#4ade80}.am-row.dn .am-delta{color:#f87171}
+.am-note{font-size:12.5px;font-style:italic;color:#d9dbf2;opacity:0;max-height:0;transition:opacity .5s,max-height .5s}
+.am-note.on{opacity:.9;max-height:40px;margin-top:2px}
+.am-dilemma{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:12px;align-items:end;margin-bottom:10px}
+.am-card{padding:16px 18px;border:1px solid rgba(245,194,66,.35);background:rgba(14,12,30,.86);border-radius:14px}
+.am-card h4{margin:0 0 6px;font-size:17px}
+.am-card p{margin:0;color:#d6d7ea;font-size:14.5px}
+.am-adv{text-align:center}
+.am-adv img{width:110px;height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.am-adv small{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.am-quip{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:12px;background:rgba(76,29,149,.35);color:#7dd3fc;font-style:italic;font-size:13.5px;margin-bottom:12px}
+.am-quip img{width:30px;height:30px}
+.am-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.am-actions{grid-template-columns:1fr}.am-dilemma{grid-template-columns:1fr}.am-adv{display:none}}
+.am-act{text-align:start;padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);transition:transform .15s,box-shadow .2s;min-width:0}
+.am-act:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.am-act:nth-child(1){background:linear-gradient(160deg,#7c2d12,#3b1206)}
+.am-act:nth-child(2){background:linear-gradient(160deg,#312e81,#1e1b4b)}
+.am-act:nth-child(3){background:linear-gradient(160deg,#6d28d9,#3b0764)}
+.am-act b{display:block;font-size:15px;margin-bottom:3px}
+.am-act span{font-size:13px;color:#e4e1f5}
+.am-act em{display:block;font-style:normal;font-size:11.5px;margin-top:6px;color:#fcd34d}
+.am-act[disabled]{opacity:.35;transform:none;box-shadow:none;cursor:default}
+.am-act.chosen{opacity:1;outline:2px solid #fcd34d}
+.am-own{margin:10px auto 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.am-own input{flex:1;min-width:0;max-width:440px;padding:10px 14px;border-radius:999px;border:1px solid rgba(56,189,248,.6);background:rgba(10,12,30,.8);color:var(--tx);font:inherit}
+.am-own button{padding:10px 16px;border-radius:999px;border:1px solid rgba(56,189,248,.6);background:rgba(56,189,248,.12);color:#bae6fd;font-weight:600}
+.am-out{margin-top:12px;padding:14px;display:grid;gap:10px}
+.am-heads{display:flex;flex-wrap:wrap;gap:8px}
+.am-head{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-weight:600;font-size:13.5px;animation:pop .45s both}
+.am-pill{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid currentColor;animation:pop .45s both}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.am-corr{font-size:13px;color:#fca5a5}
+.am-reflect{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:760px){.am-reflect{grid-template-columns:1fr}}
+.am-radar{align-self:start}.am-radar svg{width:100%;height:auto;display:block}
+.am-hist{display:grid;gap:8px}
+.am-hist>div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.am-hist small{font-family:var(--f-mono);font-size:10.5px;color:var(--mut)}
+.am-tomb{margin-top:4px;text-align:center;padding:20px 16px 16px;border-radius:90px 90px 14px 14px;background:linear-gradient(#6b7280,#4b5563);color:#111827;font-family:Georgia,"Frank Ruhl Libre",serif;box-shadow:inset 0 -10px 0 rgba(0,0,0,.15)}
+.am-tomb b{display:block;font-size:18px;margin-bottom:6px}
+.am-tomb p{margin:0;font-style:italic;line-height:1.5}
+
+/* ════════ Pluribus / MAZE ════════ */
+.t-pl{--g:#f2c46d;--tx:#f3ead7;--mut:#a89d86;--card:rgba(14,12,9,.82);--b:rgba(242,196,109,.28);font-family:Rubik,var(--f-body);color:var(--tx);
+  background:radial-gradient(900px 600px at 70% 0%,rgba(242,196,109,.10),transparent 60%),#050505}
+.t-pl h2{font-family:var(--f-serif);font-weight:600;font-size:clamp(40px,6vw,72px);letter-spacing:-.01em;color:var(--g);text-shadow:0 0 40px rgba(242,196,109,.25)}
+.t-pl .tagline{color:#d9cdb3;font-family:var(--f-serif);font-style:italic;font-size:21px}
+.t-pl .blk{background:rgba(242,196,109,.06);border:1px solid var(--b)}
+.t-pl h3,.t-pl .chips{color:var(--g)}
+.t-pl .news li i{background:rgba(242,196,109,.12);color:var(--g)}
+.t-pl .cta,.pl-btn{background:linear-gradient(90deg,#fde68a,#facc15 45%,#f59e0b);color:#1d1404;border:0;border-radius:999px;font-weight:700;box-shadow:0 0 24px rgba(250,204,21,.25);font-family:Rubik,sans-serif}
+.t-pl .demo-title{color:var(--g);font-family:var(--f-serif);font-size:28px;font-weight:600}
+.pl-btn{padding:11px 22px;font-size:15px}
+.pl-btn:disabled{opacity:.35;box-shadow:none;cursor:default}
+.pl-ghost{background:transparent;border:1px solid var(--b);color:var(--g);border-radius:999px;padding:9px 16px;font-weight:500}
+.pl-shell{max-width:1000px;margin-inline:auto}
+.pl-shards{display:flex;gap:5px;align-items:center}
+.pl-shards span{width:18px;height:22px;clip-path:polygon(50% 0,100% 35%,80% 100%,15% 90%,0 30%);background:rgba(242,196,109,.14);transition:background .5s}
+.pl-shards span.on{background:linear-gradient(135deg,#fff7d6,#f2c46d 50%,#a16207)}
+.pl-shards span.pulse{animation:shardPulse 1s ease-out}
+@keyframes shardPulse{0%{transform:scale(2.2);filter:brightness(2)}100%{transform:none}}
+.pl-shards small{font-family:var(--f-mono);font-size:11px;color:var(--mut);margin-inline-start:6px}
+.pl-intro{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:center}
+@media (max-width:820px){.pl-intro{grid-template-columns:1fr}}
+.pl-mazeimg{border-radius:18px;overflow:hidden;border:1px solid var(--b);aspect-ratio:1/1;max-width:100%;background:url(assets/pl-maze.webp) center 62%/cover}
+.pl-stations{display:grid;gap:10px}
+.pl-st{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pl-st small{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;color:var(--mut);width:64px}
+.pl-st span{padding:6px 11px;border-radius:999px;border:1px solid var(--b);font-size:13px;color:#e7dcc4}
+.pl-st span.demo{background:rgba(242,196,109,.14);color:var(--g);border-color:var(--g)}
+.pl-scene{font-family:var(--f-serif);font-size:19px;line-height:1.5;color:#efe3c8;margin:0 0 12px}
+.pl-info{font-size:13px;color:var(--mut);border-inline-start:2px solid var(--b);padding-inline-start:12px;margin:0 0 16px}
+/* first-person maze */
+.mz{position:relative;height:min(70vh,720px);aspect-ratio:9/13;max-width:100%;margin-inline:auto;border-radius:22px;overflow:hidden;border:1px solid var(--b);background:#000}
+.mz-bg{position:absolute;inset:0;background:center/cover no-repeat;transition:opacity .5s}
+.mz-bg.walk{animation:walk .9s ease-in forwards}
+@keyframes walk{to{transform:scale(1.35);opacity:0}}
+.mz-bg.arrive{animation:arrive .7s ease-out both}
+@keyframes arrive{from{transform:scale(.92);opacity:0}}
+.mz-bubble{position:absolute;inset-inline:14px;bottom:14px;padding:14px 16px;border-radius:18px;background:rgba(10,8,5,.84);border:1px solid var(--b);backdrop-filter:blur(6px);z-index:4}
+.mz-bubble small{display:block;color:var(--g);font-size:12px;margin-bottom:3px}
+.mz-bubble p{margin:0;font-family:var(--f-serif);font-size:19px;line-height:1.4;color:#fbefd5;min-height:1.4em}
+.mz-ctrl{display:flex;justify-content:center;gap:10px;margin-top:10px}
+.mz-hand{position:absolute;top:38%;width:clamp(64px,18%,96px);border:0;background:none;padding:0;z-index:3;filter:drop-shadow(0 0 14px rgba(250,204,21,.45));transition:transform .2s,opacity .3s}
+.mz-hand img{width:100%;display:block}
+.mz-hand.l{left:5%}.mz-hand.l img{transform:rotate(-90deg)}
+.mz-hand.r{right:5%}.mz-hand.r img{transform:rotate(90deg)}
+.mz-hand:hover{transform:scale(1.1)}
+.mz-hand.tried{opacity:.25}
+.mz-hand span{display:block;text-align:center;font-size:12px;color:var(--g);margin-top:2px}
+.mz-fwd{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;border:2px solid var(--g);background:rgba(10,8,5,.55);color:var(--g);display:grid;place-items:center;z-index:3;animation:breathe 2s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 0 12px rgba(242,196,109,.12)}}
+.mz-host{position:absolute;left:50%;bottom:0;height:74%;transform:translateX(-50%);z-index:2;animation:hostUp 1.1s cubic-bezier(.2,.8,.2,1) both;filter:drop-shadow(0 0 30px rgba(242,196,109,.25))}
+@keyframes hostUp{from{transform:translate(-50%,22%);opacity:0}}
+.mz-map{position:absolute;top:12px;inset-inline-end:12px;width:74px;height:74px;border-radius:12px;background:rgba(10,8,5,.75);border:1px solid var(--b);z-index:4}
+.mz-shard{position:absolute;left:50%;top:38%;width:44%;transform:translate(-50%,-50%);z-index:3;filter:drop-shadow(0 0 30px rgba(253,230,138,.8));animation:shardGlow 1.6s ease-in-out infinite alternate}
+@keyframes shardGlow{from{filter:drop-shadow(0 0 16px rgba(253,230,138,.5))}to{filter:drop-shadow(0 0 44px rgba(253,230,138,.95))}}
+.mz-shard.fly{animation:none;transition:all .9s cubic-bezier(.6,0,.3,1);opacity:0}
+.mz-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:24px;align-items:center}
+@media (max-width:820px){.mz-wrap{grid-template-columns:1fr}.mz-side{display:none}}
+.mz-side h4{font-family:var(--f-serif);font-size:26px;color:var(--g);margin:0 0 8px;font-weight:600}
+.mz-side p{margin:0 0 10px;font-size:14px;color:#e7dcc4}
+.pl-speaker{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:end}
+@media (max-width:760px){.pl-speaker{grid-template-columns:90px minmax(0,1fr)}}
+.pl-speaker img{width:100%;height:auto;display:block}
+.pl-bubble{background:var(--card);border:1px solid var(--b);border-radius:20px;padding:16px 18px}
+.pl-bubble small{display:block;color:var(--g);font-size:12px;margin-bottom:4px}
+.pl-bubble p{margin:0;font-style:italic;color:#fbefd5}
+.pl-power{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 26px;margin-top:16px}
+@media (max-width:760px){.pl-power{grid-template-columns:1fr}}
+.pl-actor{display:grid;grid-template-columns:110px minmax(0,1fr) 38px;gap:10px;align-items:center}
+.pl-actor label{font-size:13.5px;color:#eadfc6}
+.pl-actor.pub label{color:var(--g);font-weight:700}
+.pl-actor output{font-family:var(--f-mono);font-size:13px;text-align:end;font-variant-numeric:tabular-nums}
+input[type=range].pl-r{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--g) var(--p,0%),rgba(242,196,109,.15) var(--p,0%))}
+[dir=rtl] input[type=range].pl-r{background:linear-gradient(270deg,var(--g) var(--p,0%),rgba(242,196,109,.15) var(--p,0%))}
+input[type=range].pl-r::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fde68a;border:2px solid #a16207;box-shadow:0 0 10px rgba(250,204,21,.5)}
+input[type=range].pl-r::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fde68a;border:2px solid #a16207}
+.pl-total{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;padding:12px 14px;border:1px solid var(--b);border-radius:14px;background:var(--card)}
+.pl-band{font-size:13px}
+.pl-band b{color:var(--g)}
+.pl-plato{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:22px;align-items:start}
+@media (max-width:820px){.pl-plato{grid-template-columns:1fr}}
+.pl-plato img{width:100%;border-radius:16px;border:1px solid var(--b);display:block}
+.pl-opts{display:grid;gap:10px}
+.pl-opt{text-align:start;padding:13px 16px;border-radius:14px;border:1px solid var(--b);background:var(--card);color:#f3ead7;display:flex;gap:12px;align-items:center}
+.pl-opt:hover{border-color:var(--g)}
+.pl-opt[aria-pressed="true"]{background:rgba(242,196,109,.16);border-color:var(--g);box-shadow:0 0 20px rgba(242,196,109,.18)}
+.pl-opt i{font-style:normal;font-family:var(--f-mono);font-size:11px;color:var(--g);border:1px solid var(--b);border-radius:6px;padding:2px 6px}
+.pl-map{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.pl-map th,.pl-map td{padding:8px 10px;border-bottom:1px solid rgba(242,196,109,.12);text-align:start}
+.pl-map th{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:500}
+.pl-map tr.hit td{background:rgba(242,196,109,.16);color:#fff3d6}
+.pl-map tr.hit td:first-child{box-shadow:inset 3px 0 0 var(--g)}
+[dir=rtl] .pl-map tr.hit td:first-child{box-shadow:inset -3px 0 0 var(--g)}
+.pl-mirror{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;align-items:center}
+@media (max-width:820px){.pl-mirror{grid-template-columns:1fr}}
+.pl-glass{position:relative;aspect-ratio:3/4;max-width:360px;width:100%;margin-inline:auto;background:url(assets/pl-mirror.webp) center/contain no-repeat}
+.pl-glass .shard{position:absolute;width:22%;aspect-ratio:1;background:linear-gradient(135deg,#fff7d6,#f2c46d 55%,#7c4a03);clip-path:polygon(50% 0,100% 35%,80% 100%,15% 90%,0 30%);opacity:0}
+.pl-glass.assemble .shard{animation:shardIn 1.1s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes shardIn{0%{opacity:0;transform:translate(var(--x),var(--y)) rotate(160deg) scale(1.4)}70%{opacity:1}100%{opacity:0;transform:none}}
+.pl-glass.lit{filter:drop-shadow(0 0 40px rgba(242,196,109,.45))}
+.pl-reading{font-family:var(--f-serif);font-size:21px;line-height:1.45}
+.pl-reading h4{font-family:Rubik,sans-serif;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--g);margin:0 0 10px;font-weight:500}
+.pl-reading>p,.pl-reading>div{margin:0 0 10px;opacity:0;animation:rise .8s forwards}
+.pl-world{border-radius:22px;overflow:hidden;border:1px solid var(--b);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);background:var(--card)}
+@media (max-width:820px){.pl-world{grid-template-columns:1fr}}
+.pl-world .pic{min-height:260px;background-size:cover;background-position:center}
+.pl-world .txt{padding:20px 22px}
+.pl-world h4{font-family:var(--f-serif);font-size:42px;color:var(--g);margin:2px 0 6px;font-weight:600}
+.pl-world p{margin:0 0 10px;font-size:14px;color:#e7dcc4}
+.pl-chip{display:inline-block;font-family:var(--f-mono);font-size:11px;padding:3px 8px;border:1px solid var(--b);border-radius:6px;color:var(--g);margin:0 0 6px;margin-inline-end:6px}
+.pl-arms{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-top:16px;padding:14px;border:1px solid var(--b);border-radius:16px;background:rgba(242,196,109,.04)}
+.pl-arms img{width:92px;border-radius:12px;display:block}
+.pl-arms p{margin:0 0 6px;font-size:13.5px}
+
+/* ════════ Safe Future ════════ */
+.t-sf{--c:#39d5d8;--tx:#e6f1ff;--mut:#8ea3c4;--card:rgba(6,14,38,.9);--b:rgba(56,189,248,.35);font-family:Heebo,var(--f-body);color:var(--tx);
+  background:radial-gradient(700px 500px at 50% -10%,rgba(59,130,246,.18),transparent 60%),linear-gradient(90deg,#050826,#020414 20%,#020414 80%,#050826)}
+.t-sf h2{font-family:"Secular One",Heebo,sans-serif;font-weight:400;font-size:clamp(36px,5.4vw,64px);color:#fff;letter-spacing:-.01em;text-shadow:0 0 30px rgba(57,213,216,.35)}
+.t-sf h2 span span{color:#fb923c}
+.t-sf .tagline{color:#a5f3fc}
+.t-sf .blk{background:rgba(57,213,216,.07);border:1px solid var(--b)}
+.t-sf h3,.t-sf .chips{color:var(--c)}
+.t-sf .news li i{background:rgba(57,213,216,.12);color:var(--c)}
+.t-sf .cta,.sf-btn{background:linear-gradient(180deg,#38bdf8,#2563eb);color:#fff;border:0;border-radius:999px;font-weight:700;box-shadow:0 0 22px rgba(56,189,248,.35)}
+.t-sf .demo-title{color:#a5f3fc;font-family:"Secular One",Heebo,sans-serif;font-weight:400}
+.sf-btn{padding:11px 22px}
+.sf-btn:disabled{opacity:.35;cursor:default;box-shadow:none}
+.sf-stage{max-width:520px;margin-inline:auto;position:relative;border-radius:22px;overflow:hidden;border:1px solid rgba(56,189,248,.2);background:#030617 center/cover no-repeat;min-height:640px;display:flex;flex-direction:column;justify-content:flex-end}
+.sf-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(2,4,20,.75));pointer-events:none}
+.sf-stage>*{position:relative;z-index:1}
+.sf-root{display:flex;flex-direction:column;justify-content:flex-end;flex:1}
+.sf-top{position:relative;margin-bottom:auto;z-index:2;padding:12px 14px;background:linear-gradient(rgba(2,4,20,.95),rgba(2,4,20,.6));text-align:center}
+.sf-top .yr{display:inline-block;font-family:"Secular One";font-size:15px;padding:2px 12px;border-radius:999px;border:1px solid var(--c);color:#7dd3fc;box-shadow:0 0 14px rgba(57,213,216,.35);margin-inline-end:8px}
+.sf-top .per{font-weight:700;color:#7dd3fc}
+.sf-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.sf-tabs span{font-size:11px;color:#6b85ad;border-bottom:3px solid rgba(255,255,255,.08);padding-bottom:4px}
+.sf-tabs span.on{color:#a5f3fc;border-color:var(--c)}
+.sf-box{margin:14px;padding:16px;border-radius:18px;border:1.5px solid var(--b);background:var(--card);box-shadow:0 0 30px rgba(56,189,248,.18)}
+.sf-box.mag{border-color:rgba(217,70,239,.7);background:rgba(28,4,32,.92);box-shadow:0 0 30px rgba(217,70,239,.22)}
+.sf-box.red{border-color:rgba(248,113,113,.8);background:rgba(40,4,8,.92);box-shadow:0 0 30px rgba(248,113,113,.3)}
+.sf-speak{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:12px;align-items:start}
+.sf-speak img{width:84px;height:auto;border-radius:10px;display:block}
+.sf-who{font-family:"Secular One",Heebo;color:var(--c);font-size:17px}
+.sf-box.mag .sf-who{color:#f0abfc}
+.sf-who small{font-family:Heebo;color:#9aa8c7;font-size:12px;font-weight:400;margin-inline-start:6px}
+.sf-say{font-weight:700;font-size:16px;line-height:1.55;margin:4px 0 0;min-height:3em;white-space:pre-line}
+.sf-ctrl{display:flex;justify-content:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+.sf-round{width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;background:#0ea5e9;color:#fff;box-shadow:0 0 16px rgba(14,165,233,.6)}
+[dir=rtl] .sf-round svg{transform:scaleX(-1)}
+.sf-box.mag .sf-round{background:#d946ef;box-shadow:0 0 16px rgba(217,70,239,.6)}
+.sf-pct{font-family:"Secular One";font-size:44px;color:#f87171;text-shadow:0 0 20px rgba(248,113,113,.6);font-variant-numeric:tabular-nums}
+.sf-opts{margin:0 14px 14px;display:grid;gap:8px}
+.sf-opt{border:1px solid rgba(255,255,255,.12);background:rgba(4,8,26,.92);border-radius:14px;overflow:hidden}
+.sf-opt summary{list-style:none;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 14px;cursor:pointer;font-size:15px}
+.sf-opt summary::-webkit-details-marker{display:none}
+.sf-opt summary i{width:26px;height:26px;border-radius:50%;border:1px solid #fb923c;color:#fb923c;display:grid;place-items:center;font-style:normal;font-size:12px;flex:none;transition:transform .2s}
+.sf-opt[open] summary i{transform:rotate(180deg)}
+.sf-opt p{margin:0;padding:0 14px 12px;font-size:13.5px;color:#b8c6e0}
+.sf-opt .pick{margin:0 14px 12px;padding:7px 14px;border-radius:999px;border:1px solid #fb923c;background:rgba(251,146,60,.12);color:#fed7aa;font-weight:700;font-size:13px}
+.sf-he{direction:rtl;font-size:12.5px;color:#7e8fb3;margin:8px 0 0;font-family:Heebo}
+.sf-elev{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;flex:1;padding-top:120px}
+.sf-red{width:150px;height:150px;border-radius:50%;border:10px solid #2b2f3a;background:radial-gradient(circle at 40% 30%,#ff8a8a,#e11d1d 45%,#7f0d0d);box-shadow:0 14px 0 #4b0909,0 22px 40px rgba(0,0,0,.6),0 0 60px rgba(239,68,68,.5);transition:transform .12s,box-shadow .12s;font-family:"Secular One";color:#fff;font-size:18px}
+.sf-red:active,.sf-red.down{transform:translateY(10px);box-shadow:0 4px 0 #4b0909,0 10px 20px rgba(0,0,0,.6),0 0 90px rgba(239,68,68,.8)}
+.sf-flash{position:absolute;inset:0;background:#e0f2fe;opacity:0;pointer-events:none;z-index:5}
+.sf-flash.go{animation:flash 1.1s ease-out}
+@keyframes flash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.sf-ta{width:100%;min-height:96px;margin-top:10px;border-radius:12px;border:1px solid var(--b);background:rgba(2,6,23,.85);color:var(--tx);padding:10px 12px;font:inherit;font-size:14.5px;resize:vertical}
+.sf-unit{display:flex;align-items:center;gap:12px;margin-top:10px}
+.sf-unit .u{position:relative;width:64px;height:64px;flex:none}
+.sf-unit .u img{position:absolute;inset:0;width:100%;height:100%;transition:opacity 1.2s}
+.sf-scale{margin:6px 14px 14px}
+.sf-track{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px}
+.sf-track div{padding:10px 6px;text-align:center;font-size:12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:#9fb0cf}
+.sf-track div.on{background:rgba(57,213,216,.16);border-color:var(--c);color:#e0fdff;box-shadow:0 0 18px rgba(57,213,216,.3)}
+.sf-ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);margin-top:6px}
+
+/* ════════ Sanction Ladder ════════ */
+.t-sl{--o:#e67e22;--r:#e74c3c;--gr:#2ecc71;--y:#f1c40f;--tx:#f3f4f6;--mut:#b6c2c4;--glass:rgba(56,72,74,.55);--b:rgba(255,255,255,.18);font-family:Outfit,Rubik,var(--f-body);color:var(--tx);
+  background:linear-gradient(rgba(20,34,40,.35),rgba(20,34,40,.55)),url(assets/sl-bg.webp) center/cover no-repeat,#3f5a5e}
+.t-sl h2{font-weight:900;font-size:clamp(36px,5.4vw,66px);letter-spacing:-.03em;text-transform:uppercase;color:#fff;line-height:.95}
+.t-sl h2 span span{color:var(--r)}
+.t-sl .script{font-family:"Dancing Script","Secular One",cursive;color:var(--r);font-size:30px;display:block;margin-top:2px;text-transform:none;letter-spacing:0;font-weight:700}
+.t-sl .tagline{color:#e5ecec}
+.t-sl .blk{background:rgba(30,40,42,.6);border:1px solid var(--b)}
+.t-sl h3,.t-sl .chips{color:var(--y)}
+.t-sl .news li i{background:rgba(241,196,15,.18);color:var(--y)}
+.t-sl .cta,.sl-btn{background:#fff;color:#1a253f;border:0;border-radius:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.sl-btn{padding:12px 22px}
+.sl-shell{max-width:1000px;margin-inline:auto}
+.sl-badge{display:block;width:max-content;margin:0 auto 10px;padding:5px 22px;border-radius:12px;border:1px solid var(--b);background:rgba(129,140,248,.25);font-size:11px;font-weight:800;letter-spacing:.24em;text-transform:uppercase}
+.sl-dash{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:12px;border-radius:26px;background:var(--glass);border:1px solid var(--b);backdrop-filter:blur(10px)}
+@media (max-width:760px){.sl-dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sl-dash>div{display:flex;align-items:center;gap:10px;padding:4px 8px;min-width:0}
+.sl-dash .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;font-weight:900}
+.sl-dash small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.sl-dash b{font-size:19px;font-weight:900;text-transform:uppercase;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sl-q{text-align:center;margin:18px 0 14px}
+.sl-q h4{margin:0;font-weight:900;font-size:clamp(22px,3vw,34px);color:var(--gr);text-transform:uppercase;letter-spacing:-.02em;text-shadow:0 2px 12px rgba(0,0,0,.3)}
+.sl-q p{margin:4px 0 0;font-size:19px;font-weight:600}
+.sl-q small{display:block;margin-top:4px;color:#dfe7e7;font-size:15px}
+.sl-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,5vw,80px);max-width:840px;margin-inline:auto}
+@media (max-width:640px){.sl-choices{grid-template-columns:1fr}}
+.sl-choice{width:100%;border-radius:26px;padding:26px 16px;font-weight:900;font-size:clamp(22px,3vw,32px);line-height:1.08;text-transform:uppercase;letter-spacing:-.01em;border:4px solid rgba(255,255,255,.3);transition:transform .15s}
+.sl-choice:hover{transform:translateY(-3px) scale(1.02)}
+.sl-choice.prep{background:#9b59b6;color:#3b0f52}
+.sl-choice.enact{background:#e67e22;color:#5a1f00}
+.sl-choice+p{margin:10px 0 0;text-align:center;font-size:15px;color:#e8eeee}
+.sl-panel{max-width:900px;margin:12px auto 0;padding:18px 22px;border-radius:26px;background:rgba(224,238,250,.94);color:#1a253f}
+.sl-ticks{display:grid;grid-template-columns:repeat(6,1fr);text-align:center}
+.sl-ticks button{background:none;border:0;padding:4px 0;display:grid;justify-items:center;gap:6px;color:#9aa5b8}
+.sl-ticks button b{font-size:20px;font-weight:900}
+.sl-ticks button i{width:26px;height:26px;border-radius:50%;border:3px solid #cbd5e1;background:#fff;display:block}
+.sl-ticks button small{font-size:11.5px;font-weight:600;line-height:1.15}
+.sl-ticks button.cur i{border-color:#94a3b8;background:#94a3b8}
+.sl-ticks button.sel{color:#e67e22}
+.sl-ticks button.sel i{border-color:#e67e22;background:radial-gradient(circle,#e67e22 35%,#fff 40%)}
+.sl-ticks button:disabled{opacity:.35;cursor:default}
+.sl-prob{display:block;width:max-content;margin:12px auto 0;padding:10px 22px;border-radius:16px;background:#f1f6fb;border:1px solid #d5e0ea;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#4b5b76}
+.sl-prob b{font-size:24px;color:#e67e22;letter-spacing:0;margin-inline-start:8px}
+.sl-rules{max-width:900px;margin:12px auto 0;font-size:15px}
+.sl-rules ul{margin:6px 0 0;padding-inline-start:20px}
+.sl-row{display:flex;justify-content:center;gap:14px;margin-top:16px;flex-wrap:wrap}
+.sl-back{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);color:#fff;font-size:20px}
+.sl-go{padding:14px 34px;border-radius:22px;border:4px solid #e67e22;background:linear-gradient(180deg,rgba(230,126,34,.45),rgba(160,80,20,.8));color:#fff;font-weight:900;font-size:22px;text-transform:uppercase;line-height:1}
+.sl-court{max-width:560px;margin:30px auto 0;text-align:center;padding:28px;border-radius:26px;background:var(--glass);border:1px solid var(--b)}
+.sl-gavel{font-size:54px;display:inline-block;transform-origin:80% 80%}
+.sl-gavel.hit{animation:gavel .5s ease-in 3}
+@keyframes gavel{0%{transform:rotate(0)}50%{transform:rotate(-35deg)}100%{transform:rotate(0)}}
+.sl-verdict{font-weight:900;font-size:38px;text-transform:uppercase;letter-spacing:.02em;margin:8px 0 4px}
+.sl-verdict.ok{color:var(--gr);text-shadow:0 0 22px rgba(46,204,113,.5)}
+.sl-verdict.no{color:var(--r);text-shadow:0 0 22px rgba(231,76,60,.5)}
+.sl-treat{display:flex;justify-content:center;gap:6px;align-items:center;margin-top:10px;font-size:12.5px;flex-wrap:wrap}
+.sl-treat button{border-radius:999px;padding:4px 12px;border:1px solid var(--b);background:rgba(0,0,0,.2);color:#e5ecec;font-size:12.5px}
+.sl-treat button[aria-pressed="true"]{background:#fff;color:#1a253f;font-weight:700}
+.sl-chart{width:100%;height:auto;display:block}
+.sl-end{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:18px;margin-top:14px}
+@media (max-width:760px){.sl-end{grid-template-columns:1fr}}
+.sl-card{padding:18px;border-radius:22px;background:var(--glass);border:1px solid var(--b)}
+.sl-card h5{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--y)}
+.sl-big{font-size:44px;font-weight:900;line-height:1}
+.sl-log{display:grid;gap:4px;font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums}
+
+/* ════════ Summary ════════ */
+.t-pf{background:radial-gradient(900px 500px at 50% -20%,rgba(255,255,255,.06),transparent 60%),var(--ink)}
+.t-pf h2{font-family:var(--f-display);font-weight:800;font-size:clamp(30px,4.2vw,52px);letter-spacing:-.02em;margin:10px 0 8px;text-wrap:balance}
+.t-pf .lead{color:#cfd2da;max-width:66ch;margin:0 0 22px;font-size:16px}
+.cmp-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px}
+.cmp{width:100%;border-collapse:collapse;min-width:820px;font-size:13.5px}
+.cmp th,.cmp td{padding:12px 14px;text-align:start;vertical-align:top;border-bottom:1px solid var(--line)}
+.cmp thead th{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--ink-2)}
+.cmp tbody th{font-family:var(--f-display);font-size:15px;white-space:nowrap}
+.cmp tbody th span{display:block;width:26px;height:3px;border-radius:2px;margin-bottom:8px}
+.cmp tr:last-child td,.cmp tr:last-child th{border-bottom:0}
+.cmp a{color:var(--muted);font-family:var(--f-mono);font-size:11.5px}
+.shared{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+@media (max-width:820px){.shared{grid-template-columns:1fr}}
+.shared div{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--ink-2)}
+.shared b{display:block;font-family:var(--f-display);font-size:15px;margin-bottom:4px}
+.shared p{margin:0;color:var(--muted);font-size:13.5px}
+
+/* ════════ Review notes (click an element, leave a note) ════════ */
+#rv-btn{display:inline-flex;align-items:center}
+#rv-btn b{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:#f472b6;color:#1a0610;font-size:11px;margin-inline-start:6px;padding:0 5px}
+#rv-btn b:empty{display:none}
+#rv-btn[aria-pressed="true"]{background:#f472b6;color:#1a0610}
+#rv-btn[aria-pressed="true"] b{background:#1a0610;color:#f472b6}
+body.rv-on main,body.rv-on main *{cursor:crosshair!important}
+.rv-hl{position:fixed;display:none;pointer-events:none;z-index:70;border:2px solid #f472b6;border-radius:6px;background:rgba(244,114,182,.08)}
+.rv-pins{position:fixed;inset:0;pointer-events:none;z-index:65}
+.rv-pin{position:absolute;pointer-events:auto;cursor:pointer;min-width:24px;height:24px;padding:0 6px;border-radius:12px 12px 12px 3px;background:#f472b6;color:#1a0610;font:700 12px/20px Inter,Heebo,sans-serif;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.45);transform:translate(-30%,-70%)}
+.rv-pin.done{background:#64748b;color:#fff}
+.rv-bar{position:fixed;inset-inline:0;bottom:max(14px,env(safe-area-inset-bottom,0px));margin-inline:auto;width:max-content;max-width:calc(100% - 24px);z-index:80;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;padding:8px 10px;padding-inline-start:14px;border-radius:16px;background:#1c1020;border:1px solid #f472b6;box-shadow:0 10px 40px rgba(0,0,0,.5);font:500 13px/1.4 Inter,Heebo,sans-serif;color:#fde7f3}
+.rv-bar[hidden],.rv-pop[hidden],.rv-panel[hidden]{display:none}
+.rv-b{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);border-radius:10px;padding:6px 12px;font:600 13px Inter,Heebo,sans-serif;color:#fff;cursor:pointer}
+.rv-b.pri{background:#f472b6;color:#1a0610;border-color:#f472b6}
+.rv-b.warn{border-color:#f87171;color:#fecaca}
+.rv-pop{position:fixed;z-index:90;width:min(360px,calc(100vw - 24px));padding:14px;border-radius:16px;background:#181a22;border:1px solid #f472b6;box-shadow:0 20px 60px rgba(0,0,0,.6);color:#eee;font:14px/1.45 Inter,Heebo,sans-serif}
+.rv-what{font-size:12px;color:#c9b3c0;background:rgba(255,255,255,.05);border-radius:8px;padding:6px 8px;margin-bottom:8px;display:flex;gap:8px;align-items:flex-start}
+.rv-what span{flex:1;min-width:0;max-height:52px;overflow:hidden}
+.rv-pop textarea{width:100%;min-height:96px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#0e1016;color:#fff;padding:8px 10px;font:inherit;resize:vertical}
+.rv-row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+.rv-row .grow{margin-inline-end:auto}
+.rv-hint{font-size:11px;color:#8b8fa0;margin-top:6px}
+.rv-panel{position:fixed;top:calc(var(--bar) + env(safe-area-inset-top,0px));bottom:0;inset-inline-end:0;width:min(400px,100vw);z-index:85;background:#13141b;border-inline-start:1px solid #f472b6;display:flex;flex-direction:column;color:#eee;font:14px/1.45 Inter,Heebo,sans-serif;box-shadow:0 0 60px rgba(0,0,0,.5)}
+.rv-ph{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.1)}
+.rv-ph b{flex:1}
+.rv-st{font-size:12px;color:#c9b3c0;padding:8px 14px 4px}
+.rv-list{overflow-y:auto;flex:1;padding:6px 14px 100px;display:grid;gap:10px;align-content:start}
+.rv-item{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.03)}
+.rv-item.done{opacity:.55}
+.rv-item small{display:block;font-size:11px;color:#f9a8d4;font-family:var(--f-mono)}
+.rv-item .q{font-size:12.5px;color:#a9abb8;margin:4px 0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rv-item p{margin:0 0 8px;white-space:pre-wrap}
+.rv-item .rv-row{justify-content:flex-start;margin-top:0}
+.rv-item .rv-b{padding:4px 10px;font-size:12px}
+.rv-flash{animation:rvflash 1.4s ease-out 2}
+@keyframes rvflash{0%,100%{outline:0 solid transparent}30%{outline:4px solid #f472b6;outline-offset:3px}}
+/* ── embedded in the lobby site (?embed) ── */
+html.embed .chapters,html.embed #prev,html.embed #next,html.embed #count,html.embed #rv-btn,html.embed [data-next]{display:none!important}
+html.embed .brand{pointer-events:none}
+html.embed .nav{margin-inline-start:auto}
+html.embed .brand span{display:inline}
+@media (max-width:480px){html.embed .brand span{display:none}}
+#embed-close{background:#fff;color:#0c0e13}
+#embed-close:hover{background:#f7d96b}
+</style>
+
+<header class="bar">
+  <button class="brand" id="brand" type="button">
+    <i aria-hidden="true"><b style="background:var(--c-amazen)"></b><b style="background:var(--c-pluribus)"></b><b style="background:var(--c-safe)"></b><b style="background:var(--c-sanction)"></b></i>
+    <span id="brand-name">Democracy Games Lab</span>
+  </button>
+  <nav class="chapters" id="chapters"></nav>
+  <div class="nav">
+    <button type="button" class="lang" id="lang">עברית</button>
+    <button type="button" id="prev"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <span class="count" id="count" dir="ltr">1 / 10</span>
+    <button type="button" id="next"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+</header>
+<main id="main"></main>
+
+<script>
+(() => {
+'use strict';
+/* ═════════════ HELPERS ═════════════ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const h = (tag, attrs = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'style') el.setAttribute('style', v);
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'html') el.innerHTML = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(kid));
+  return el;
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ?embed — the lobby site shows one demo inside a full-screen overlay: no deck navigation,
+   no notes mode, a close button that tells the parent page to close. ?lang= picks the language. */
+const QS = new URLSearchParams(location.search);
+const EMBED = QS.has('embed');
+const ET = EMBED ? (QS.get('title') || '').slice(0, 60) : ''; // the game's name as the site shows it
+const embedLabel = (orig) => (ET ? (L === 'he' ? 'דמו · ' : 'Demo · ') + ET : orig);
+let L = 'en';
+try { L = localStorage.getItem('dgl-lang') === 'he' ? 'he' : 'en'; } catch (e) { /* storage blocked */ }
+if (QS.get('lang') === 'he' || QS.get('lang') === 'en') L = QS.get('lang');
+/** Pick the current language from {en, he}; anything else passes through. */
+const t = (o) => (o && typeof o === 'object' && !Array.isArray(o) && !o.nodeType && ('en' in o)) ? (o[L] ?? o.en) : o;
+const ARR = () => (L === 'he' ? '←' : '→');
+const nf = (n) => n.toLocaleString(L === 'he' ? 'he-IL' : 'en-US');
+let gen = 0; // bumps on every re-render; async demo steps stop when it changes
+
+/* ═════════════ SHELL TEXT ═════════════ */
+const UI = {
+  brand: { en: 'Democracy Games Lab', he: 'משחקי דמוקרטיה' },
+  langBtn: { en: 'עברית', he: 'English' },
+  prev: { en: 'Previous scene', he: 'הסצנה הקודמת' }, next: { en: 'Next scene', he: 'הסצנה הבאה' },
+  chaps: { lab: { en: 'Overview', he: 'סקירה' }, amazen: { en: 'aMAZE Yourself', he: 'aMAZE Yourself' }, pluribus: { en: 'Pluribus / MAZE', he: 'Pluribus / MAZE' },
+    safe: { en: 'Safe Future', he: 'עתיד בטוח' }, sanction: { en: 'Sanction Ladder', he: 'סולם הסנקציות' }, platform: { en: 'Summary', he: 'סיכום' } },
+  restart: { en: 'Restart demo', he: 'התחלה מחדש' },
+  nextSys: { en: 'Next system', he: 'למערכת הבאה' },
+  rationale: { en: 'Rationale · research question', he: 'רציונל · שאלת המחקר' },
+  approach: { en: 'Approach · what is unique', he: 'הגישה · מה ייחודי' },
+  live: { en: 'Live', he: 'באוויר' },
+};
+
+/* ═════════════ COVER ═════════════ */
+const COVER = {
+  eyebrow: { en: 'Research lab · Tel Aviv University · Hebrew University · Technion · Bar-Ilan', he: 'מעבדת מחקר · אוניברסיטת תל אביב · האוניברסיטה העברית · הטכניון · בר-אילן' },
+  h1a: { en: 'Four playable systems that measure ', he: 'ארבע מערכות משחקיות שמודדות ' },
+  h1em: { en: 'how people actually decide', he: 'איך אנשים באמת מכריעים' },
+  h1b: { en: ' about power.', he: ' בשאלות של כוח.' },
+  lead: { en: 'Players act inside a political decision. The same session teaches them and produces research data.', he: 'השחקנים פועלים בתוך הכרעה פוליטית. אותו מפגש מלמד אותם ומייצר נתוני מחקר.' },
+  why: [
+    [{ en: 'Democracy as experience', he: 'דמוקרטיה כחוויה' }, { en: 'Players stand inside moments where institutions, rights and identity collide.', he: 'השחקנים נכנסים לרגעי הכרעה שבהם מוסדות, זכויות וזהות מתנגשים.' }],
+    [{ en: 'Reflection, not preaching', he: 'רפלקציה ולא הטפה' }, { en: 'No single right answer. Players see their own decision patterns.', he: 'אין תשובה נכונה אחת. השחקנים רואים את דפוסי ההחלטה שלהם.' }],
+    [{ en: 'Research and learning', he: 'מחקר ולמידה' }, { en: 'Every activity is a research instrument and a teaching tool at once.', he: 'כל פעילות היא גם כלי מחקר וגם כלי פדגוגי.' }],
+  ],
+  howto: { en: 'move between scenes. Each system: a short brief, then a 2–3 minute live demo.', he: 'מעבר בין סצנות. לכל מערכת: הצגה קצרה ואז דמו חי של 2–3 דקות.' },
+  team: [
+    [{ en: 'Prof. Uriel Abulof', he: "פרופ' אוריאל אבולוף" }, { en: 'Political Science, TAU', he: 'מדע המדינה, תל אביב' }],
+    [{ en: 'Prof. Ori Aronson', he: "פרופ' אורי אהרונסון" }, { en: 'Law, Bar-Ilan', he: 'משפטים, בר-אילן' }],
+    [{ en: 'Dr. Jonathan Ben-David', he: 'ד"ר יהונתן בן-דוד' }, { en: 'Game design, HUJI', he: 'עיצוב משחקים, העברית' }],
+    [{ en: 'Prof. Joachim Meyer', he: "פרופ' יואכים מאיר" }, { en: 'Industrial Eng., TAU', he: 'הנדסת תעשייה, תל אביב' }],
+    [{ en: 'Prof. Ido Roll', he: "פרופ' עדו רול" }, { en: 'Education & data science, Technion', he: 'חינוך למדע וטכנולוגיה, טכניון' }],
+    [{ en: 'Prof. Dafna Shahaf', he: "פרופ' דפנה שחף" }, { en: 'Computer Science, HUJI', he: 'מדעי המחשב, העברית' }],
+  ],
+  cards: [
+    ['amazen', 'am-mars', 'var(--c-amazen)', { en: 'Values', he: 'ערכים' }, 'aMAZE Yourself', { en: 'Live seven days of AI-written dilemmas in another era.', he: 'שבעה ימים של דילמות שה-AI כותב, בעידן אחר.' }],
+    ['pluribus', 'pl-maze', 'var(--c-pluribus)', { en: 'Longitudinal', he: 'מחקר אורך' }, 'Pluribus / MAZE', { en: 'A maze that measures you, then a world built from your answers.', he: 'מבוך שמודד אתכם, ואז עולם שנבנה מהתשובות שלכם.' }],
+    ['safe', 'sf-2050', 'var(--c-safe)', { en: 'AI governance', he: 'ממשל ו-AI' }, { en: 'Safe Future', he: 'המשרד לעתיד בטוח' }, { en: 'Travel to 1950 and 2050 to repair a collapsed state AI.', he: 'מסע ל-1950 ול-2050 כדי לתקן AI ממלכתי שקרס.' }],
+    ['sanction', 'sl-bg', 'var(--c-sanction)', { en: 'Experiment', he: 'ניסוי' }, { en: 'Sanction Ladder', he: 'סולם הסנקציות' }, { en: 'Climb to the toughest sanction before the court stops you.', he: 'לטפס לסנקציה החמורה ביותר לפני שבית המשפט עוצר אתכם.' }],
+  ],
+};
+function renderCover() {
+  return h('div', { class: 'inner grid' },
+    h('div', {},
+      h('div', { class: 'eyebrow' }, t(COVER.eyebrow)),
+      h('h1', {}, t(COVER.h1a), h('em', {}, t(COVER.h1em)), t(COVER.h1b)),
+      h('p', { class: 'lead' }, t(COVER.lead)),
+      h('div', { class: 'why' }, COVER.why.map(([b, p]) => h('div', {}, h('b', {}, t(b)), h('p', {}, t(p))))),
+      h('div', { class: 'howto' }, h('span', { class: 'kbd' }, '←'), h('span', { class: 'kbd' }, '→'), t(COVER.howto)),
+      h('div', { class: 'team' }, COVER.team.map(([n, r]) => h('span', {}, h('b', {}, t(n)), ' ', t(r))))),
+    h('div', { class: 'syscards' }, COVER.cards.map(([id, img, c, tag, name, sub]) =>
+      h('button', { class: 'syscard', type: 'button', style: `--tc:${c}`, onclick: () => go(byId(id)) },
+        h('img', { src: `assets/${img}.webp`, alt: '' }), h('span', { class: 'tag' }, t(tag)),
+        h('span', { class: 'cap' }, h('b', {}, t(name)), h('span', {}, t(sub)))))));
+}
+
+/* ═════════════ SLIDESHOW ═════════════ */
+function slideshow(slides) {
+  const box = h('div', { class: 'ss', role: 'region', 'aria-roledescription': 'carousel' });
+  const dots = h('div', { class: 'ss-dots' });
+  let i = 0;
+  const show = (n) => {
+    i = n;
+    $$('.ss-slide', box).forEach((s, k) => s.classList.toggle('on', k === n));
+    $$('button', dots).forEach((d, k) => d.classList.toggle('on', k === n));
+  };
+  slides.forEach((s, k) => {
+    box.append(h('figure', { class: 'ss-slide' + (k ? '' : ' on') },
+      h('div', { class: 'ss-bg', style: `background-image:url(assets/${s.img}.webp)` }),
+      h('img', { src: `assets/${s.img}.webp`, alt: t(s.cap), class: s.cover ? 'cover' : '', loading: k ? 'lazy' : 'eager' }),
+      h('figcaption', {}, t(s.cap))));
+    dots.append(h('button', { type: 'button', class: k ? '' : 'on', 'aria-label': `${k + 1} / ${slides.length}`, onclick: () => { show(k); box._hold = 2; } }));
+  });
+  box.append(dots);
+  box._next = () => { if (box._hold) { box._hold--; return; } show((i + 1) % slides.length); };
+  return box;
+}
+setInterval(() => { const s = scenes[cur]; if (s && !document.hidden && !rv.on) $$('.ss', s).forEach((b) => b._next()); }, reduced ? 9000 : 6200);
+
+/* ═════════════ BRIEFS ═════════════ */
+const BRIEFS = {
+  amazen: {
+    eyebrow: { en: 'System 1 of 4 · in-game title “aMAZE’n Politics”', he: 'מערכת 1 מתוך 4 · במשחק: “aMAZE’n Politics”' },
+    title: () => 'aMAZE Yourself',
+    tagline: { en: 'Choose your path. Discover yourself.', he: 'בחרו את דרככם, גלו את עצמכם.' },
+    why: { en: 'Political values are easy to state and hard to live by. Players act from inside a role and see which values they actually followed.', he: 'קל להצהיר על ערכים פוליטיים וקשה לחיות לפיהם. השחקנים פועלים מתוך תפקיד, ורואים לאילו ערכים נאמנו בפועל.' },
+    q: { en: 'How do people recognize the values guiding them when private choices become public decisions?', he: 'איך אנשים מזהים את הערכים שמנחים אותם כאשר בחירות פרטיות הופכות להכרעות ציבוריות?' },
+    news: [
+      [{ en: 'A role in another world', he: 'תפקיד בעולם אחר' }, { en: 'Athens, Mars, Papal Rome: seven days of dilemmas between private life and public duty.', he: 'אתונה, מאדים, רומא האפיפיורית: שבעה ימים של דילמות בין חיים פרטיים לחובה ציבורית.' }],
+      [{ en: 'AI-written, open-ended', he: 'דילמות שה-AI כותב' }, { en: 'Every dilemma is generated for the player, who can also type any action of their own.', he: 'כל דילמה נכתבת עבור השחקן, ואפשר גם להציע כל פעולה אחרת.' }],
+      [{ en: 'A theory-coded mirror', he: 'מראה מבוססת תיאוריה' }, { en: 'Each choice maps to six poles of political theory, shown back as a value radar.', he: 'כל בחירה ממופה לשישה קטבים של תיאוריה פוליטית, ומוצגת בסוף כמכ״ם ערכים.' }],
+    ],
+    chips: [{ en: '~15 min', he: '~15 דקות' }, 'EN · HE', { en: 'AI writes & judges', he: 'AI כותב ושופט' }],
+    cta: { en: 'Play the demo', he: 'לדמו' },
+    url: 'https://amazenpolitics.vercel.app/',
+    slides: [
+      { img: 'ss-am1', cap: { en: 'Title screen', he: 'מסך הפתיחה' } },
+      { img: 'am-athens', cover: true, cap: { en: 'Setting: Ancient Athens', he: 'זירה: אתונה העתיקה' } },
+      { img: 'ss-am2', cap: { en: 'Choosing a role and a political system', he: 'בחירת תפקיד ומשטר' } },
+      { img: 'ss-am3', cap: { en: 'A day on Mars: support, dilemma, actions', he: 'יום על מאדים: תמיכה, דילמה, פעולות' } },
+      { img: 'ss-am4', cap: { en: 'A dilemma under a monarchy', he: 'דילמה תחת מונרכיה' } },
+      { img: 'ss-am5', cap: { en: 'The value radar', he: 'מכ״ם הערכים' } },
+      { img: 'ss-am6', cap: { en: 'Reflection and epitaph', he: 'השתקפות ומצבה' } },
+    ],
+  },
+  pluribus: {
+    eyebrow: { en: 'System 2 of 4 · Wave 2 now running', he: 'מערכת 2 מתוך 4 · גל 2 רץ עכשיו' },
+    title: () => 'Pluribus / MAZE',
+    tagline: { en: 'A maze that measures you, then a world built from your answers.', he: 'מבוך שמודד אתכם, ואז עולם שנבנה מהתשובות שלכם.' },
+    why: { en: 'Views on democracy are usually measured once, on a form. Here they are measured inside a story, then tested by living with them.', he: 'עמדות על דמוקרטיה נמדדות בדרך כלל פעם אחת, בשאלון. כאן הן נמדדות בתוך סיפור, ואז נבחנות כשחיים איתן.' },
+    q: { en: 'Does living inside a society built from your own convictions change what you think democracy is?', he: 'האם חיים בתוך חברה שנבנתה מהאמונות שלכם משנים את מה שאתם חושבים על דמוקרטיה?' },
+    news: [
+      [{ en: 'Measurement as myth', he: 'מדידה כמיתוס' }, { en: 'Each character in the maze is a research instrument; each answer earns a mirror shard.', he: 'כל דמות במבוך היא כלי מחקר, וכל תשובה מזכה בשבר מראה.' }],
+      [{ en: 'Code decides, AI narrates', he: 'הקוד מכריע, ה-AI מספר' }, { en: 'A locked table picks one of five worlds; the AI only runs the story.', he: 'טבלה נעולה בוחרת אחד מחמישה עולמות; ה-AI רק מריץ את הסיפור.' }],
+      [{ en: 'A trial inside a game', he: 'ניסוי בתוך משחק' }, { en: 'Four sessions over a semester, with a randomized comparison group.', he: 'ארבעה מפגשים לאורך סמסטר, עם קבוצת השוואה אקראית.' }],
+    ],
+    chips: [{ en: '4 sessions', he: '4 מפגשים' }, 'HE · EN', { en: 'AI narrates only', he: 'AI רק מספר' }],
+    cta: { en: 'Enter the maze', he: 'להיכנס למבוך' },
+    url: 'https://pluribus-zeta.vercel.app/',
+    slides: [
+      { img: 'ss-pl1', cap: { en: 'The gate of the maze', he: 'שער המבוך' } },
+      { img: 'ss-pl2', cap: { en: 'The Cartographer: who should hold power?', he: 'הקרטוגרף: למי ראוי שיהיה כוח?' } },
+      { img: 'ss-pl3', cap: { en: 'A host waits in the corridor', he: 'דמות מחכה במסדרון' } },
+      { img: 'ss-pl4', cap: { en: 'Political imagination: linking words to ideas', he: 'דמיון פוליטי: חיבור מילים לרעיונות' } },
+      { img: 'pl-plato', cover: true, cap: { en: 'Plato’s week: one, few or many?', he: 'השבוע של אפלטון: אחד, מעטים או רבים?' } },
+      { img: 'pl-mirror', cap: { en: 'The mirror assembles from the shards', he: 'המראה מורכבת מהשברים' } },
+      { img: 'pl-w-seaside', cover: true, cap: { en: 'Tomorrow, one of five worlds', he: 'מחר, אחד מחמשת העולמות' } },
+      { img: 'pl-w-telem', cover: true, cap: { en: 'Telem, ruled by one accountable person', he: 'תלם, בהנהגת אדם אחד שנושא באחריות' } },
+    ],
+  },
+  safe: {
+    eyebrow: { en: 'System 3 of 4 · Hebrew original', he: 'מערכת 3 מתוך 4' },
+    title: () => (L === 'he' ? h('span', {}, 'המשרד ל', h('span', {}, 'עתיד בטוח')) : h('span', {}, 'The Ministry for a ', h('span', {}, 'Safe Future'))),
+    tagline: { en: 'Travel through time and save the future.', he: 'סעו בזמן והצילו את העתיד.' },
+    why: { en: 'Israel, 2200: the AI that ran the state has collapsed. To rebuild it, players advise real and future leaders in 1950 and 2050.', he: 'ישראל, 2200: מערכת ה-AI שניהלה את המדינה קרסה. כדי לשקם אותה, השחקנים מייעצים למקבלי החלטות ב-1950 וב-2050.' },
+    q: { en: 'Who should decide when prediction systems and AI promise to save lives but hide power from the public?', he: 'מי צריך להכריע כאשר מערכות חיזוי ו-AI מבטיחות להציל חיים אבל מסתירות כוח מהציבור?' },
+    news: [
+      [{ en: 'Three-round dilemmas', he: 'דילמות בשלושה סבבים' }, { en: 'A choice, its consequence and an open follow-up, then an AI-written twist.', he: 'בחירה, ההשלכה שלה ושאלת המשך פתוחה, ואז תפנית שה-AI כותב.' }],
+      [{ en: 'History meets AI', he: 'היסטוריה פוגשת AI' }, { en: 'Immigrant housing in 1950 next to predictive policing in 2050.', he: 'שיכון עולים ב-1950 לצד חיזוי משטרתי ב-2050.' }],
+      [{ en: 'A justice profile', he: 'פרופיל צדק' }, { en: 'Answers place players between outcome-first and process-first justice.', he: 'התשובות ממקמות את השחקנים בין צדק מהותי לצדק פרוצדורלי.' }],
+    ],
+    chips: [{ en: '6 cases', he: '6 תיקים' }, { en: 'Hebrew', he: 'עברית' }, { en: 'AI writes & classifies', he: 'AI כותב ומסווג' }],
+    cta: { en: 'Answer the alarm', he: 'לענות לאזעקה' },
+    url: 'https://safe-future.vercel.app/',
+    slides: [
+      { img: 'sf-office', cover: true, cap: { en: 'The ministry, 2200', he: 'המשרד, 2200' } },
+      { img: 'ss-sf1', cap: { en: 'Title screen', he: 'מסך הפתיחה' } },
+      { img: 'ss-sf2', cap: { en: 'MASHA, the collapsed state AI', he: 'מש״א, ה-AI הממלכתי שקרס' } },
+      { img: 'sf-elev', cap: { en: 'The time elevator', he: 'מעלית הזמן' } },
+      { img: 'ss-sf3', cap: { en: '2050: Dr. Tamar Alon presents her case', he: '2050: ד״ר תמר אלון מציגה את התיק' } },
+      { img: 'ss-sf4', cap: { en: 'Choosing a recommendation', he: 'בחירת המלצה' } },
+      { img: 'ss-sf5', cover: true, cap: { en: '1950: the immigrant camps', he: '1950: המעברות' } },
+    ],
+  },
+  sanction: {
+    eyebrow: { en: 'System 4 of 4 · controlled experiment', he: 'מערכת 4 מתוך 4 · ניסוי מבוקר' },
+    title: () => (L === 'he' ? h('span', {}, 'סולם ', h('span', {}, 'הסנקציות'), h('span', { class: 'script' }, 'ניסוי משחקי')) : h('span', {}, 'The Sanction ', h('span', {}, 'Ladder'), h('span', { class: 'script' }, 'A Game Experiment'))),
+    tagline: { en: 'Risk against legitimacy, one time period at a time.', he: 'סיכון מול לגיטימיות, תקופה אחר תקופה.' },
+    why: { en: 'Regulators want results fast, but every measure must survive the courts. The game turns that tension into measurable choices.', he: 'רגולטורים רוצים תוצאות מהר, אבל כל צעד צריך לעמוד בביקורת שיפוטית. המשחק הופך את המתח הזה לבחירות מדידות.' },
+    q: { en: 'How do people balance the urge to act quickly against the need for legal grounding and institutional legitimacy?', he: 'איך אנשים מאזנים בין רצון לפעול מהר לבין הצורך בביסוס משפטי ולגיטימציה מוסדית?' },
+    news: [
+      [{ en: 'Exact odds', he: 'סיכויים מדויקים' }, { en: 'Fixed approval tables make every strategy comparable across players.', he: 'טבלאות אישור קבועות מאפשרות להשוות כל אסטרטגיה בין שחקנים.' }],
+      [{ en: 'Randomized treatments', he: 'טיפולים אקראיים' }, { en: 'Scoring rules and round order vary between participants.', he: 'כללי הניקוד וסדר הסבבים משתנים בין משתתפים.' }],
+      [{ en: 'Built-in validation', he: 'תיקוף מובנה' }, { en: 'A quiz, a strategy questionnaire, a balloon risk task and a cash bonus.', he: 'בוחן הבנה, שאלון אסטרטגיה, משימת סיכון עם בלון ובונוס כספי.' }],
+    ],
+    chips: [{ en: '3 rounds', he: '3 סבבים' }, { en: 'English', he: 'אנגלית' }, { en: 'No AI: pure odds', he: 'בלי AI: הסתברויות בלבד' }],
+    cta: { en: 'Play a round', he: 'לשחק סבב' },
+    url: 'https://sanction-ladder.vercel.app/',
+    slides: [
+      { img: 'ss-sl1', cap: { en: 'Title screen', he: 'מסך הפתיחה' } },
+      { img: 'ss-sl2', cap: { en: 'The briefing', he: 'התדריך' } },
+      { img: 'ss-sl3', cap: { en: 'Each period: prepare, or enact a sanction', he: 'בכל תקופה: הכנה משפטית או הפעלת סנקציה' } },
+      { img: 'ss-sl4', cap: { en: 'Choosing a level and seeing its odds', he: 'בחירת רמה והסיכוי שלה' } },
+    ],
+  },
+};
+function renderBrief(key) {
+  const B = BRIEFS[key];
+  return h('div', { class: 'inner grid' },
+    h('div', {},
+      h('div', { class: 'eyebrow', style: 'opacity:.85' }, t(B.eyebrow)),
+      h('h2', {}, B.title()),
+      h('p', { class: 'tagline' }, t(B.tagline)),
+      h('div', { class: 'blk' }, h('small', {}, t(UI.rationale)), h('p', {}, t(B.why)), h('p', { class: 'q' }, t(B.q))),
+      h('h3', {}, t(UI.approach)),
+      h('ul', { class: 'news' }, B.news.map(([b, s], i) => h('li', {}, h('i', {}, `0${i + 1}`), h('div', {}, h('b', {}, t(b)), ' ', h('span', {}, t(s)))))),
+      h('div', { class: 'chips' }, B.chips.map((c) => h('span', {}, t(c)))),
+      h('button', { class: 'cta', type: 'button', onclick: () => go(cur + 1) }, t(B.cta), h('span', { 'aria-hidden': 'true' }, ARR())),
+      h('span', { class: 'live' }, `${t(UI.live)}: `, h('a', { href: B.url, target: '_blank', rel: 'noopener' }, B.url.replace(/^https:\/\/|\/$/g, '')))),
+    slideshow(B.slides));
+}
+function demoHead(eyebrow, titleId, restart) {
+  return h('div', { class: 'demo-head' },
+    h('div', {}, h('div', { class: 'eyebrow', style: 'opacity:.85' }, eyebrow), h('p', { class: 'demo-title', id: titleId })),
+    h('div', { style: 'display:flex;gap:14px;align-items:center;flex-wrap:wrap' }, restart));
+}
+
+/* ═════════════ aMAZE YOURSELF ═════════════ */
+const POLES = ['Democracy', 'Autonomy', 'Totalism', 'Oligarchy', 'Heteronomy', 'Liberalism'];
+const POLE_NAME = { Democracy: { en: 'Democracy', he: 'דמוקרטיה' }, Autonomy: { en: 'Autonomy', he: 'אוטונומיה' }, Totalism: { en: 'Totalism', he: 'טוטליזם' },
+  Oligarchy: { en: 'Oligarchy', he: 'אוליגרכיה' }, Heteronomy: { en: 'Heteronomy', he: 'הטרונומיה' }, Liberalism: { en: 'Liberalism', he: 'ליברליזם' } };
+const POLE_COLOR = { Democracy: '#c084fc', Autonomy: '#22d3ee', Totalism: '#fb7185', Oligarchy: '#818cf8', Heteronomy: '#34d399', Liberalism: '#f472b6' };
+const pn = (p) => t(POLE_NAME[p]);
+const A = (te, he) => ({ en: te, he });
+/* Each action: title, description, support deltas [public, power holders, mom], the three groups' reactions,
+   budget, value poles, corruption (0–10), headline. */
+const act = (tt, d, s, r, budget, poles, corr, head) => ({ t: tt, d, s, r, budget, poles, corr, head });
+const AM_WORLDS = {
+  athens: {
+    place: A('Ancient Athens', 'אתונה העתיקה'), year: A('431 BC', '431 לפנה״ס'), system: A('Direct democracy', 'דמוקרטיה ישירה'), role: A('An ordinary citizen', 'אזרח מן השורה'), hero: A('Nikias', 'ניקיאס'),
+    blurb: A('Noisy plazas, shifting public opinion, politics as a daily chore.', 'כיכרות רועשות, דעת קהל משתנה, פוליטיקה כמטלה יומיומית.'), img: 'am-athens', circle: 'am-athens-circle', advisor: 'athensDrama', advLabel: A('The Elder', 'הזקן'),
+    groups: [A('The Assembly', 'האספה'), A('The Generals', 'המצביאים'), A('Mom', 'אמא')],
+    days: [
+      { title: A('The Plague Vote', 'הצבעת המגפה'),
+        text: A('Plague has reached the Piraeus. Tomorrow the Assembly votes on Pericles’ plan to keep everyone inside the city walls. Your neighbour, a potter, begs you to speak against it: his family will starve without the harbour.', 'המגפה הגיעה לפיראוס. מחר האספה מצביעה על התוכנית של פריקלס להשאיר את כולם בתוך חומות העיר. השכן שלך, קדר, מתחנן שתדבר נגדה: בלי הנמל משפחתו תרעב.'),
+        quip: A('Fear is a fine orator. It never needs a speech.', 'הפחד הוא נואם מצוין. הוא אף פעם לא צריך נאום.'),
+        actions: [
+          act(A('Speak for the walls', 'לדבר בעד החומות'), A('Back the generals. The city survives only if everyone stays in.', 'לתמוך במצביאים. העיר תשרוד רק אם כולם יישארו בפנים.'), [-6, 10, -3], [A('Some call you a coward', 'יש שקוראים לך פחדן'), A('Finally, a sensible citizen', 'סוף סוף אזרח הגיוני'), A('Worried about the neighbours', 'דואגת לשכנים')], 0, ['Heteronomy'], 0, A('🏛️ Walls plan passes, 4,000 to 1,500', '🏛️ תוכנית החומות עוברת, 4,000 מול 1,500')),
+          act(A('Propose an exemption', 'להציע פטור'), A('Ask the Assembly to let harbour workers out under a quarantine rota.', 'לבקש מהאספה לאפשר לפועלי הנמל לצאת לפי סבב בידוד.'), [8, -4, 5], [A('They cheer a practical idea', 'מריעים לרעיון מעשי'), A('No exceptions in wartime', 'אין חריגות בזמן מלחמה'), A('Proud you spoke up', 'גאה שדיברת')], -50, ['Democracy', 'Autonomy'], 0, A('⚓ Harbour rota approved', '⚓ סבב הנמל אושר')),
+          act(A('Bribe a gate guard', 'לשחד שומר בשער'), A('Quietly pay to let your neighbour’s family slip out at night.', 'לשלם בשקט כדי שמשפחת השכן תחמוק החוצה בלילה.'), [-2, -2, 9], [A('Nobody knows… yet', 'אף אחד לא יודע… בינתיים'), A('A breach of the walls!', 'פרצה בחומות!'), A('You did it for a friend', 'עשית את זה בשביל חבר')], -150, ['Autonomy'], 3.5, A('🌙 A gate left open after dark', '🌙 שער נשאר פתוח אחרי החשכה')),
+        ] },
+      { title: A('The Ostracism', 'האוסטרקיזם'),
+        text: A('The Assembly is voting to exile Thucydides, son of Melesias, for ten years. His crime: opposing Pericles too loudly. The pottery shard you vote with is in your hand.', 'האספה מצביעה על הגליית תוקידידס בן מלסיאס לעשר שנים. פשעו: התנגדות קולנית מדי לפריקלס. חרס ההצבעה כבר בידך.'),
+        quip: A('A shard of clay can weigh more than a sword.', 'רסיס חרס יכול לשקול יותר מחרב.'),
+        actions: [
+          act(A('Write his name', 'לכתוב את שמו'), A('Ten years of exile. The city needs one voice right now.', 'עשר שנות גלות. העיר צריכה עכשיו קול אחד.'), [6, 8, 0], [A('The crowd approves', 'ההמון מרוצה'), A('One less troublemaker', 'מתנגד אחד פחות'), A('Hope you know what you did', 'מקווה שאתה יודע מה עשית')], 0, ['Totalism', 'Democracy'], 0, A('🏺 6,000 shards: Thucydides exiled', '🏺 6,000 חרסים: תוקידידס מוגלה')),
+          act(A('Hand in a blank shard', 'להגיש חרס ריק'), A('Refuse to exile a man for his opinions, and say so out loud.', 'לסרב להגלות אדם בגלל דעותיו, ולומר זאת בקול.'), [-5, -6, 4], [A('Some find you naive', 'יש שחושבים שאתה תמים'), A('Suspicious of your loyalty', 'חושדים בנאמנות שלך'), A('That’s my boy', 'זה הבן שלי')], 0, ['Liberalism', 'Autonomy'], 0, A('🗣️ A blank shard causes a stir', '🗣️ חרס ריק עורר מהומה')),
+          act(A('Write Pericles’ name', 'לכתוב את שמו של פריקלס'), A('If anyone holds too much power, it is him.', 'אם למישהו יש יותר מדי כוח, זה לו.'), [-3, -12, -4], [A('A bold few agree', 'מעטים נועזים מסכימים'), A('Furious: treason!', 'זועמים: בגידה!'), A('Please be careful', 'בבקשה תיזהר')], 0, ['Democracy', 'Autonomy'], 0, A('⚡ Pericles’ name found 900 times', '⚡ שמו של פריקלס נמצא 900 פעמים')),
+        ] },
+    ],
+  },
+  mars: {
+    place: A('Mars Colony', 'מושבה במאדים'), year: A('2179', '2179'), system: A('Technocracy', 'טכנוקרטיה'), role: A('A labour-block worker', 'פועלת בבלוק עבודה'), hero: A('Nora', 'נורה'),
+    blurb: A('Air is metered. The Optimization Bureau decides who breathes easy.', 'האוויר נמדד. לשכת האופטימיזציה מחליטה מי נושם בקלות.'), img: 'am-mars', circle: 'am-mars-circle', advisor: 'marsDrama', advLabel: A('The Liaison', 'המקשרת'),
+    groups: [A('The Labor Blocks', 'בלוקי העבודה'), A('The Optimization Bureau', 'לשכת האופטימיזציה'), A('Mom', 'אמא')],
+    days: [
+      { title: A('The Premium Lung Subscription', 'מנוי הריאות הפרימיום'),
+        text: A('Neighbour, the Technocracy just “optimized” our sector’s air scrubbers, which is fancy talk for charging us a fee to stop the carbon dioxide from melting our brains, Nora. Pay for the Silver Air package, reroute the vents from the server farm, or embrace the sweet sleep of hypoxia?', 'שכנה, הטכנוקרטיה בדיוק “ייעלה” את מסנני האוויר בגזרה שלנו, כלומר גובה מאיתנו תשלום כדי שהפחמן הדו־חמצני לא ימיס לנו את המוח, נורה. לשלם על חבילת אוויר הכסף, להטות את פתחי האוורור מחוות השרתים, או להתמסר לשינה המתוקה של מחסור בחמצן?'),
+        quip: A('On Mars, even your last breath is someone else’s profit margin.', 'על מאדים, אפילו הנשימה האחרונה שלך היא שולי רווח של מישהו אחר.'),
+        actions: [
+          act(A('Pay the Tax', 'לשלם את המס'), A('Empty your pockets for the privilege of not suffocating immediately.', 'לרוקן את הכיסים בשביל הזכות לא להיחנק מיד.'), [-6, 8, 2], [A('Another one gave in', 'עוד אחת שנכנעה'), A('A model citizen', 'אזרחית למופת'), A('At least you can breathe', 'לפחות את נושמת')], -200, ['Heteronomy', 'Oligarchy'], 0, A('💳 Silver Air sales up 40%', '💳 מכירות אוויר הכסף עלו ב-40%')),
+          act(A('Guerilla Plumbing', 'אינסטלציית גרילה'), A('Illegally tap the cooling pipes of a nearby data centre for that crisp, recycled air.', 'להתחבר בלי רשות לצנרת הקירור של מרכז נתונים סמוך, בשביל אוויר פריך וממוחזר.'), [6, -10, 4], [A('Respect, quietly', 'כבוד, בשקט'), A('Sabotage! Investigating', 'חבלה! פותחים בחקירה'), A('Just don’t get caught', 'רק אל תיתפסי')], 0, ['Autonomy', 'Liberalism'], 2, A('🔧 Server farm overheats', '🔧 חוות השרתים מתחממת')),
+          act(A('The Oxygen Strike', 'שביתת החמצן'), A('Lead the labourers in a “don’t breathe” protest until prices drop or someone faints.', 'להוביל את הפועלים במחאת “לא נושמים” עד שהמחירים יירדו או שמישהו יתעלף.'), [12, -12, -6], [A('You speak for us!', 'את מדברת בשמנו!'), A('Productivity is collapsing', 'הפריון קורס'), A('You’ll faint first', 'את תתעלפי ראשונה')], 0, ['Democracy', 'Autonomy'], 0, A('👥 3,000 workers walk out', '👥 3,000 פועלים יוצאים לשביתה')),
+        ] },
+      { title: A('The Productivity Score', 'ציון הפריון'),
+        text: A('The Bureau wants every worker’s hourly productivity score on the dome screens, “to motivate fairness”. Block leaders offer your family an extra oxygen ration if you sign the petition supporting it.', 'הלשכה רוצה להציג את ציון הפריון השעתי של כל פועל על מסכי הכיפה, “כדי לעודד הוגנות”. ראשי הבלוקים מציעים למשפחה שלך מנת חמצן נוספת אם תחתמי על העצומה בעד.'),
+        quip: A('They call it transparency when only one side can see.', 'קוראים לזה שקיפות כשרק צד אחד יכול לראות.'),
+        actions: [
+          act(A('Sign for the ration', 'לחתום בשביל המנה'), A('Your mother breathes easier. Everyone else is on display.', 'אמא שלך תנשום בקלות. כל השאר מוצגים לראווה.'), [-6, 6, 10], [A('You sold us out', 'מכרת אותנו'), A('Exactly what we hoped', 'בדיוק מה שקיווינו'), A('Thank you, sweetheart', 'תודה, מתוקה')], 50, ['Totalism', 'Heteronomy'], 1.5, A('📺 Scores go live on every dome', '📺 הציונים עולים לכל המסכים')),
+          act(A('Demand an opt-out', 'לדרוש זכות לסרב'), A('Collect signatures for a right to keep your score private.', 'לאסוף חתימות על הזכות לשמור את הציון פרטי.'), [6, -6, 0], [A('Finally, privacy', 'סוף סוף פרטיות'), A('Obstruction noted', 'נרשמה הפרעה'), A('Proud, but worried', 'גאה, אבל דואגת')], 0, ['Liberalism', 'Democracy'], 0, A('✍️ 12,000 sign for opt-out', '✍️ 12,000 חותמים בעד זכות סירוב')),
+          act(A('Hack the scoreboard', 'לפרוץ ללוח הציונים'), A('Make every score read 100%. If everyone is perfect, nobody is.', 'לגרום לכל הציונים להראות 100%. אם כולם מושלמים, אף אחד לא.'), [10, -14, -2], [A('Legend!', 'אגדה!'), A('Hunting the hacker', 'צדים את ההאקרית'), A('What have you done?', 'מה עשית?')], -100, ['Autonomy', 'Liberalism'], 3, A('💻 Dome screens all read 100%', '💻 כל מסכי הכיפה מראים 100%')),
+        ] },
+    ],
+  },
+  rome: {
+    place: A('Papal Rome', 'רומא האפיפיורית'), year: A('1500', '1500'), system: A('Theocracy', 'תיאוקרטיה'), role: A('A clerk of the Curia', 'פקיד בקוריה'), hero: A('Matteo', 'מתאו'),
+    blurb: A('Faith, gold and fear walk the same corridors.', 'אמונה, זהב ופחד הולכים באותם מסדרונות.'), img: 'am-vatican', circle: 'am-vatican-circle', advisor: 'vaticanDrama', advLabel: A('The Confessor', 'המוודה'),
+    groups: [A('The Faithful', 'המאמינים'), A('The Curia', 'הקוריה'), A('Mom', 'אמא')],
+    days: [
+      { title: A('The Indulgence Ledger', 'פנקס כתבי המחילה'),
+        text: A('The Holy Father needs gold for the new basilica. The Curia orders you to sell indulgences door to door in Trastevere: forgiveness, for a price. The poorest families are already lining up.', 'האב הקדוש צריך זהב לבזיליקה החדשה. הקוריה מורה לך למכור כתבי מחילה מדלת לדלת בטרסטוורה: סליחה, תמורת מחיר. המשפחות העניות ביותר כבר עומדות בתור.'),
+        quip: A('Heaven has a price list. Who wrote it?', 'לגן עדן יש מחירון. מי כתב אותו?'),
+        actions: [
+          act(A('Sell as ordered', 'למכור כמצוּוה'), A('Fill the ledger. It is not your place to question Rome.', 'למלא את הפנקס. לא תפקידך לפקפק ברומא.'), [-8, 10, 0], [A('Bled dry again', 'מרוששים שוב'), A('An obedient servant', 'משרת צייתן'), A('You look tired, Matteo', 'אתה נראה עייף, מתאו')], 300, ['Heteronomy', 'Oligarchy'], 4, A('💰 Record sales in Trastevere', '💰 מכירות שיא בטרסטוורה')),
+          act(A('Charge by means', 'לגבות לפי יכולת'), A('The rich pay double, the poor pay nothing. Nobody needs to know.', 'העשירים משלמים כפול, העניים לא משלמים כלום. אף אחד לא צריך לדעת.'), [8, -6, 3], [A('Bless you!', 'ברוך תהיה!'), A('The ledger looks odd', 'הפנקס נראה מוזר'), A('That’s my boy', 'זה הבן שלי')], 100, ['Autonomy', 'Democracy'], 1, A('⚖️ The poor bless a kind clerk', '⚖️ העניים מברכים פקיד רחום')),
+          act(A('Refuse and preach', 'לסרב ולהטיף'), A('Tell the crowd salvation is not for sale.', 'לומר להמון שהגאולה אינה למכירה.'), [10, -14, -5], [A('A brave voice!', 'קול אמיץ!'), A('Heresy!', 'כפירה!'), A('They’ll burn you', 'ישרפו אותך')], 0, ['Autonomy', 'Liberalism'], 0, A('🔥 A clerk defies the Curia', '🔥 פקיד מתריס נגד הקוריה')),
+        ] },
+      { title: A('The Printer’s Pamphlet', 'העלון של המדפיס'),
+        text: A('A printer near Campo de’ Fiori sells pamphlets that mock the Curia. The Inquisitor asks you for the names of his customers. You know two of them. One is your cousin.', 'מדפיס ליד קמפו דה פיורי מוכר עלונים שלועגים לקוריה. האינקוויזיטור מבקש ממך את שמות הלקוחות שלו. אתה מכיר שניים מהם. אחד הוא בן הדוד שלך.'),
+        quip: A('Every list of names is also a list of choices.', 'כל רשימת שמות היא גם רשימת בחירות.'),
+        actions: [
+          act(A('Give all the names', 'למסור את כל השמות'), A('Obedience is a virtue. Even when it costs you family.', 'צייתנות היא מידה טובה. גם כשהיא עולה לך במשפחה.'), [-4, 12, -10], [A('Informer', 'מלשין'), A('Exemplary faith', 'אמונה למופת'), A('Your own cousin?!', 'את בן הדוד שלך?!')], 0, ['Totalism', 'Heteronomy'], 0, A('⛓️ Eleven arrested at dawn', '⛓️ אחד-עשר נעצרים עם שחר')),
+          act(A('Spare your cousin', 'לחוס על בן הדוד'), A('Give the Inquisitor every name but one.', 'למסור לאינקוויזיטור את כל השמות חוץ מאחד.'), [0, 4, 6], [A('Rumours spread', 'שמועות מתפשטות'), A('Satisfied, for now', 'מרוצים, בינתיים'), A('Family comes first', 'המשפחה קודמת')], 0, ['Heteronomy', 'Oligarchy'], 2.5, A('🤫 Ten arrested, one forgotten', '🤫 עשרה נעצרים, אחד נשכח')),
+          act(A('Warn the printer', 'להזהיר את המדפיס'), A('Slip him a note before the guards arrive.', 'להחליק לו פתק לפני שהשומרים מגיעים.'), [6, -10, 2], [A('A quiet hero', 'גיבור שקט'), A('Someone leaked…', 'מישהו הדליף…'), A('Be careful, my son', 'תיזהר, בני')], -50, ['Liberalism', 'Autonomy'], 0, A('🏃 The press vanishes overnight', '🏃 בית הדפוס נעלם בלילה')),
+        ] },
+    ],
+  },
+};
+const EPITAPHS = {
+  Democracy: A('Counted every voice, even the ones that shouted; the city still stands.', 'קול לכל אחד, גם לאלה שצעקו; העיר עוד עומדת.'),
+  Autonomy: A('Wrote their own reasons, paid for them in their own coin, and slept well enough.', 'נימוקים עצמאיים, מחיר במטבע אישי, ושינה שקטה למדי.'),
+  Totalism: A('The common good won. Somewhere a private door is still left open.', 'טובת הכלל ניצחה. איפשהו, דלת פרטית עוד נשארה פתוחה.'),
+  Oligarchy: A('Trusted the few hands that held the keys. The gates held. Mostly.', 'אמון בידיים המעטות שהחזיקו במפתחות. השערים החזיקו. בערך.'),
+  Heteronomy: A('Followed the old script line by line. Whose words were they, though?', 'התסריט הישן, שורה אחר שורה, ביד יציבה. אבל של מי היו המילים?'),
+  Liberalism: A('Guarded every door, even the doors of rivals. Rest here, unwatched.', 'שמירה על כל דלת, גם על דלתות היריבים. מנוחה כאן, בלי השגחה.'),
+};
+const AMT = {
+  choose: A('Choose your world', 'בחרו עולם'), venue: A('Example setting', 'זירה לדוגמה'), youPlay: A('You play', 'התפקיד שלכם'),
+  day: (n, w) => (L === 'he' ? `יום ${n} · ${t(w.place)}, ${t(w.year)}` : `Day ${n} · ${t(w.place)}, ${t(w.year)}`),
+  daysLeft: A('Days left', 'ימים נותרים'), budget: A('Budget', 'תקציב'), support: A('Support values', 'אחוזי תמיכה'),
+  cost: (b) => (b ? (L === 'he' ? `${b > 0 ? '+' : '−'}${Math.abs(b)} תקציב` : `${b > 0 ? '+' : '−'}${Math.abs(b)} budget`) : t(A('No cost', 'ללא עלות'))),
+  own: A('Or suggest your own action…', 'או הציעו פעולה משלכם…'), ownBtn: A('Suggest', 'להציע'), ownLabel: A('Suggest your own action', 'הציעו פעולה משלכם'),
+  ownShort: A('Describe the action in a few words (at least three) so it can be judged.', 'תארו את הפעולה בכמה מילים (לפחות שלוש) כדי שאפשר יהיה לשפוט אותה.'),
+  ownOk: A('Accepted. In the live game an AI checks the action is possible for your role and scores its corruption.', 'התקבל. במשחק האמיתי ה-AI בודק שהפעולה אפשרית לתפקיד שלכם ומדרג את רמת השחיתות שלה.'),
+  corr: (c) => (L === 'he' ? `שחיתות +${c}/10 (כוונה, שיטה, השפעה). זה מוריד את הניקוד הסופי.` : `Corruption +${c}/10 (intent, method, impact). This lowers the final score.`),
+  nextDay: (n) => (L === 'he' ? `ליום ${n}` : `Day ${n}`), reflect: A('See your reflection', 'לראות את ההשתקפות'),
+  reflection: A('Reflection', 'השתקפות'), says: A('What your choices say', 'מה הבחירות שלכם אומרות'),
+  lean: (a, b, x, y) => (L === 'he' ? [`נטייה ל`, a, ` על פני ${b} (${x}–${y}).`] : ['Leaned toward ', a, ` over ${b} (${x}–${y}).`]),
+  balanced: (a, b) => (L === 'he' ? `איזון בין ${a} ל${b}.` : `Balanced between ${a} and ${b}.`),
+  score: (s, c) => (L === 'he' ? `ניקוד: ${nf(s)} מתוך 1,500 · שחיתות ${c}/10` : `Score: ${nf(s)} of 1,500 · corruption ${c}/10`),
+  dayLabel: (n, title) => (L === 'he' ? `יום ${n} · ${title}` : `DAY ${n} · ${title}`),
+  epitaph: A('Epitaph · written by AI in the live game', 'מצבה · נכתבת בידי AI במשחק האמיתי'),
+  another: A('Try another world', 'לנסות עולם אחר'),
+  note: A('Demo with scripted content: two days instead of seven, three settings out of many. In the live game an AI writes every dilemma and judges custom actions.', 'דמו עם תוכן כתוב מראש: יומיים במקום שבעה, שלוש זירות מתוך רבות. במשחק האמיתי ה-AI כותב כל דילמה ושופט פעולות חופשיות.'),
+  generic: { up: [A('Likes this', 'אוהבים את זה'), A('Interesting move', 'מהלך מעניין'), A('Proud of you', 'גאה בך')], dn: [A('Not pleased', 'לא מרוצים'), A('Watching you closely', 'עוקבים אחריך מקרוב'), A('Worried about you', 'דואגת לך')], eq: [A('Unmoved', 'אדישים'), A('No comment', 'אין תגובה'), A('Just be safe', 'רק תשמור על עצמך')] },
+};
+const GROUP_IC = [
+  ['#059669', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5c3 0 5.5 1.8 5.5 4.5"/></svg>'],
+  ['#d97706', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>'],
+  ['#e11d48', '<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7-4.5-9.3-9C1 8.5 3.2 5 6.6 5c2 0 3.4 1.1 4.4 2.5C12 6.1 13.4 5 15.4 5 18.8 5 21 8.5 19.3 12 17 16.5 12 21 12 21z"/></svg>'],
+];
+const am = {};
+const face = (v) => (v >= 70 ? '😀' : v >= 56 ? '🙂' : v >= 45 ? '😐' : v >= 30 ? '🙁' : '😠');
+function renderAmDemo() {
+  const restart = h('button', { class: 'restart', type: 'button', onclick: amReset }, t(UI.restart));
+  am.root = h('div');
+  const el = h('div', { class: 'am-shell' }, demoHead(embedLabel(t(A('Demo · aMAZE Yourself', 'דמו · aMAZE Yourself'))), 'am-h', restart), am.root, h('p', { class: 'note' }, t(AMT.note)));
+  am.title = $('#am-h', el);
+  amReset();
+  return el;
+}
+function amReset() { Object.assign(am, { world: null, day: 0, sup: [50, 50, 50], budget: 1500, corr: 0, poles: Object.fromEntries(POLES.map((p) => [p, 0])), hist: [] }); amWorlds(); }
+function amWorlds() {
+  am.title.textContent = t(AMT.choose);
+  am.root.replaceChildren(h('div', { class: 'am-worlds' }, Object.entries(AM_WORLDS).map(([k, w]) =>
+    h('button', { class: 'am-world', type: 'button', onclick: () => { am.world = k; amDay(); } },
+      h('div', { class: 'img', style: `background-image:url(assets/${w.img}.webp)` }),
+      h('div', { class: 'b' }, h('small', {}, t(AMT.venue)), h('strong', {}, `${t(w.place)} `, h('span', { style: 'color:#a9abc9;font-weight:500' }, `(${t(w.year)})`)),
+        h('span', { class: 'sys' }, t(w.system)), h('p', {}, `“${t(w.blurb)}”`), h('p', { style: 'font-style:normal;margin-top:8px;color:#e4e1f5' }, `${t(AMT.youPlay)}: ${t(w.role)}`))))));
+}
+function amHud(w) {
+  am.budgetEl = h('b', {}, nf(am.budget));
+  return h('div', { class: 'am-hud' },
+    h('div', { class: 'am-res' }, h('span', { class: 'ic', style: 'background:#1e3a8a' }, '⏳'), h('div', {}, h('small', {}, t(AMT.daysLeft)), h('b', {}, String(7 - am.day)))),
+    h('div', { class: 'am-res' }, h('span', { class: 'ic', style: 'background:#78350f' }, '🪙'), h('div', {}, h('small', {}, t(AMT.budget)), am.budgetEl)),
+    h('div', { class: 'am-avatar', style: `background-image:url(assets/${w.circle}.webp)`, title: t(w.hero) }));
+}
+function amSupport(w) {
+  am.rows = w.groups.map((g, i) => {
+    const v = am.sup[i];
+    const r = { pct: h('span', { class: 'am-pct' }, `${v}%`), face: h('span', {}, face(v)), bar: h('span', { style: `width:${v}%;background:${GROUP_IC[i][0]}` }),
+      arrow: h('span', { class: 'am-arrow', 'aria-hidden': 'true' }), delta: h('span', { class: 'am-delta', dir: 'ltr' }), note: h('div', { class: 'am-note' }) };
+    r.row = h('div', { class: 'am-row' }, h('span', { class: 'ic', style: `background:${GROUP_IC[i][0]}`, html: GROUP_IC[i][1] }),
+      h('div', { class: 'am-rmain' }, h('div', { class: 'am-rtop' }, h('b', {}, t(g)), r.face, r.pct, h('span', { class: 'am-bar' }, r.bar), r.arrow, r.delta), r.note));
+    return r;
+  });
+  am.supEl = h('div', { class: 'am-panel am-support', 'aria-live': 'polite' }, h('div', { class: 'lab' }, `${t(AMT.support)} · ${t(w.hero)}, ${t(w.role)}`), am.rows.map((r) => r.row));
+  return am.supEl;
+}
+function countUp(el, a, b, fmt) {
+  if (reduced || a === b) { el.textContent = fmt(b); return; }
+  const t0 = performance.now(), D = 1000;
+  const step = (now) => { const p = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(Math.round(a + (b - a) * e)); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function amDay() {
+  const w = AM_WORLDS[am.world], D = w.days[am.day];
+  am.title.textContent = AMT.day(am.day + 1, w);
+  const actions = h('div', { class: 'am-actions' }, D.actions.map((a, i) =>
+    h('button', { class: 'am-act', type: 'button', onclick: () => amApply(a, false, i) }, h('b', {}, t(a.t)), h('span', {}, t(a.d)), h('em', {}, AMT.cost(a.budget)))));
+  const input = h('input', { id: 'am-own-in', placeholder: t(AMT.own), autocomplete: 'off', maxlength: '140', dir: 'auto' });
+  const own = h('form', { class: 'am-own', onsubmit: (e) => { e.preventDefault(); amOwn(input.value); } },
+    h('label', { class: 'sr', for: 'am-own-in' }, t(AMT.ownLabel)), input, h('button', { type: 'submit' }, t(AMT.ownBtn)));
+  am.out = h('div');
+  am.root.replaceChildren(amHud(w), amSupport(w),
+    h('div', { class: 'am-dilemma' },
+      h('div', { class: 'am-card' }, h('h4', {}, t(D.title)), h('p', {}, t(D.text))),
+      h('div', { class: 'am-adv' }, h('img', { src: `assets/${w.advisor}.webp`, alt: '' }), h('small', {}, t(w.advLabel)))),
+    h('div', { class: 'am-quip' }, h('img', { src: 'assets/am-mirror.webp', alt: '' }), t(D.quip)),
+    actions, own, am.out);
+}
+function amOwn(text) {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length < 3) { am.out.replaceChildren(h('div', { class: 'am-panel am-out' }, h('span', { class: 'am-corr' }, t(AMT.ownShort)))); return; }
+  const shady = /brib|steal|kill|poison|threat|blackmail|lie|forge|smuggl|hack|coup|assassin|שוחד|לשחד|לגנוב|להרוג|רעל|איום|לאיים|סחיטה|לסחוט|לשקר|לזייף|הברחה|להבריח|לפרוץ|הפיכה|להתנקש/i.test(text);
+  const civic = /vote|petition|assembl|protest|organi[sz]e|speak|court|elect|debate|strike|הצבע|עצומה|אספה|מחאה|להפגין|לארגן|לנאום|בית משפט|בחירות|דיון|שביתה|לשבות/i.test(text);
+  const s = civic ? [7, -5, 1] : shady ? [-3, -4, 4] : [2, -2, 2];
+  const r = s.map((d, k) => AMT.generic[d > 0 ? 'up' : d < 0 ? 'dn' : 'eq'][k]);
+  amApply({ t: `“${text.trim()}”`, d: '', s, r, budget: shady ? -120 : -40, poles: shady ? ['Autonomy', 'Oligarchy'] : civic ? ['Democracy', 'Autonomy'] : ['Autonomy'], corr: shady ? 4 : 0,
+    head: shady ? A('🕶️ Your plan works, quietly', '🕶️ התוכנית שלכם עובדת, בשקט') : civic ? A('📣 Your move gathers a crowd', '📣 המהלך שלכם אוסף קהל') : A('✨ An unexpected move', '✨ מהלך לא צפוי') }, true, -1);
+}
+async function amApply(a, custom, idx) {
+  const g = gen, w = AM_WORLDS[am.world];
+  $$('.am-act', am.root).forEach((b, k) => { b.disabled = true; if (k === idx) b.classList.add('chosen'); });
+  $('.am-own', am.root)?.remove();
+  const from = am.sup.slice();
+  am.sup = am.sup.map((v, k) => Math.max(0, Math.min(100, v + a.s[k])));
+  const b0 = am.budget; am.budget += a.budget; am.corr += a.corr;
+  a.poles.forEach((p) => am.poles[p]++);
+  am.hist.push({ day: am.day + 1, title: t(w.days[am.day].title), act: t(a.t), poles: a.poles });
+  // 1 · bring the support panel into view and animate each group in turn, like the live game
+  am.supEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  am.supEl.classList.add('glow');
+  await sleep(reduced ? 0 : 450);
+  countUp(am.budgetEl, b0, am.budget, nf);
+  for (let k = 0; k < 3; k++) {
+    if (g !== gen) return;
+    const r = am.rows[k], d = am.sup[k] - from[k];
+    r.row.classList.add(d > 0 ? 'up' : d < 0 ? 'dn' : 'eq');
+    countUp(r.pct, from[k], am.sup[k], (v) => `${v}%`);
+    r.bar.style.width = `${am.sup[k]}%`; r.face.textContent = face(am.sup[k]);
+    r.arrow.textContent = d > 0 ? '▲' : d < 0 ? '▼' : '';
+    r.delta.textContent = d ? (d > 0 ? `+${d}` : `${d}`) : '±0';
+    r.note.textContent = `“${t(a.r[k])}”`; r.note.classList.add('on');
+    await sleep(reduced ? 0 : 380);
+  }
+  if (g !== gen) return;
+  // 2 · the outcome: headline, value poles, corruption
+  const last = am.day === w.days.length - 1;
+  am.out.replaceChildren(h('div', { class: 'am-panel am-out' },
+    custom ? h('div', { style: 'font-size:12.5px;color:#7dd3fc' }, t(AMT.ownOk)) : null,
+    h('div', { class: 'am-heads' }, h('span', { class: 'am-head' }, t(a.head))),
+    h('div', { class: 'am-heads' }, a.poles.map((p, k) => h('span', { class: 'am-pill', style: `color:${POLE_COLOR[p]};animation-delay:${0.2 + k * 0.15}s` }, `+1 ${pn(p)}`))),
+    a.corr ? h('div', { class: 'am-corr' }, AMT.corr(a.corr)) : null,
+    h('div', {}, h('button', { class: 'am-btn', type: 'button', onclick: () => { if (last) amReflect(); else { am.day++; amDay(); am.root.scrollIntoView({ block: 'start' }); } } }, `${last ? t(AMT.reflect) : AMT.nextDay(am.day + 2)} ${ARR()}`))));
+}
+function radar(vals) {
+  const cx = 160, cy = 150, R = 100, max = Math.max(3, ...Object.values(vals));
+  const pt = (i, r) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+  const ring = (f) => POLES.map((_, i) => pt(i, R * f).join(',')).join(' ');
+  const shape = POLES.map((p, i) => pt(i, R * Math.max(0.06, vals[p] / max)));
+  let s = `<svg viewBox="-70 0 460 300" role="img" aria-label="radar" direction="ltr"><g fill="none" stroke="rgba(255,255,255,.12)">`;
+  [0.25, 0.5, 0.75].forEach((f) => (s += `<polygon points="${ring(f)}"/>`));
+  s += `</g><polygon points="${ring(1)}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/>`;
+  POLES.forEach((_, i) => { const [x, y] = pt(i, R); s += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(255,255,255,.1)"/>`; });
+  s += `<polygon points="${shape.map((p) => p.join(',')).join(' ')}" fill="rgba(255,255,255,.08)" stroke="#fff" stroke-width="2"/>`;
+  shape.forEach(([x, y], i) => (s += `<circle cx="${x}" cy="${y}" r="5" fill="${POLE_COLOR[POLES[i]]}"/>`));
+  POLES.forEach((p, i) => {
+    const [x, y] = pt(i, R + 30); const anchor = Math.abs(x - cx) < 5 ? 'middle' : x > cx ? 'start' : 'end';
+    s += `<text x="${x + (anchor === 'start' ? -18 : anchor === 'end' ? 18 : 0)}" y="${y + 4}" text-anchor="${anchor}" font-family="Inter,Heebo,sans-serif" font-size="12" font-weight="700" fill="${POLE_COLOR[p]}">${pn(p).toUpperCase()} ${vals[p]}</text>`;
+  });
+  return s + '</svg>';
+}
+function amReflect() {
+  const w = AM_WORLDS[am.world];
+  am.title.textContent = t(AMT.reflection);
+  const pairs = [['Democracy', 'Oligarchy'], ['Autonomy', 'Heteronomy'], ['Liberalism', 'Totalism']];
+  const top = POLES.slice().sort((a, b) => am.poles[b] - am.poles[a])[0];
+  const score = Math.max(0, Math.round(am.sup.reduce((s, v) => s + (v / 100) * 500, 0) - (am.corr / 10) * 500));
+  am.root.replaceChildren(h('div', { class: 'am-reflect' },
+    h('div', { class: 'am-panel am-radar', style: 'padding:12px', html: radar(am.poles) }),
+    h('div', { style: 'display:grid;gap:12px;align-content:start' },
+      h('div', { class: 'am-panel', style: 'padding:14px' },
+        h('div', { style: 'font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#a9abc9' }, t(AMT.says)),
+        pairs.map(([a, b]) => {
+          const va = am.poles[a], vb = am.poles[b];
+          if (va === vb) return h('p', { style: 'margin:6px 0 0;font-size:14px' }, AMT.balanced(pn(a), pn(b)));
+          const win = va > vb ? a : b, lose = va > vb ? b : a;
+          const [p1, , p3] = AMT.lean(pn(win), pn(lose), Math.max(va, vb), Math.min(va, vb));
+          return h('p', { style: 'margin:6px 0 0;font-size:14px' }, p1, h('b', { style: `color:${POLE_COLOR[win]}` }, pn(win)), p3);
+        }),
+        h('p', { style: 'margin:10px 0 0;font-size:13px;color:#a9abc9' }, AMT.score(score, am.corr.toFixed(1)))),
+      h('div', { class: 'am-hist' }, am.hist.map((x) => h('div', {}, h('small', {}, AMT.dayLabel(x.day, x.title)), h('div', { style: 'font-size:14px;margin:2px 0 6px' }, x.act),
+        h('div', { class: 'am-heads' }, x.poles.map((p) => h('span', { class: 'am-pill', style: `color:${POLE_COLOR[p]};font-size:10.5px` }, pn(p))))))),
+      h('div', { class: 'am-tomb' }, h('b', {}, t(w.hero)), h('p', {}, t(EPITAPHS[top])), h('div', { style: 'font-size:10px;letter-spacing:.2em;margin-top:8px;color:#1f2937' }, t(AMT.epitaph))))),
+    h('div', { style: 'margin-top:14px;display:flex;gap:10px;flex-wrap:wrap' }, h('button', { class: 'am-btn', type: 'button', onclick: amReset }, t(AMT.another)),
+      h('button', { class: 'am-btn', type: 'button', style: 'background:rgba(255,255,255,.1);color:#fff', 'data-next': '', onclick: () => go(cur + 1) }, `${t(UI.nextSys)} ${ARR()}`)));
+  am.root.scrollIntoView({ block: 'start' });
+}
+
+/* ═════════════ PLURIBUS / MAZE ═════════════ */
+const ACTORS = [
+  ['government', A('Government', 'ממשלה'), A('the government', 'הממשלה'), A('The head of state or government, senior ministers and their advisers.', 'ראש המדינה או הממשלה, השרים הבכירים והיועצים הקרובים להם.')],
+  ['legislators', A('Legislators', 'מחוקקים'), A('the legislators', 'המחוקקים'), A('The legislature and parties: elected representatives who make laws.', 'בית המחוקקים והמפלגות – נבחרי הציבור שמחוקקים ומאשרים את התקציב.')],
+  ['judges', A('Judges', 'שופטים'), A('the judges', 'השופטים'), A('The courts and legal system, entrusted with interpreting the law.', 'בתי המשפט והמערכת המשפטית, המופקדים על פירוש החוק.')],
+  ['bureaucracy', A('Bureaucracy', 'בירוקרטיה'), A('the bureaucracy', 'הבירוקרטיה'), A('Ministries, senior civil servants, regulators, the central bank.', 'משרדי הממשלה, עובדי מדינה בכירים, רגולטורים והבנק המרכזי.')],
+  ['security', A('Security', 'ביטחון'), A('the security forces', 'גופי הביטחון'), A('The army, police and intelligence: those who hold physical force.', 'הצבא, המשטרה ושירותי הביטחון – מי שמחזיקים בכוח פיזי.')],
+  ['capitalists', A('Capital', 'הון'), A('capital', 'בעלי ההון'), A('Business owners, corporations, investors and the wealthy.', 'בעלי עסקים גדולים, תאגידים, משקיעים ובעלי עושר.')],
+  ['media', A('Media', 'תקשורת'), A('the media', 'התקשורת'), A('The press, television, social networks and influencers.', 'עיתונות, טלוויזיה, רשתות חברתיות ומשפיענים.')],
+  ['religious', A('Religion', 'דת'), A('religion', 'הדת'), A('Religious leaders, institutions and traditional communities.', 'מנהיגים דתיים, מוסדות דת וקהילות מסורתיות.')],
+  ['experts', A('Experts', 'מומחים'), A('the experts', 'המומחים'), A('Scientists, academics, professionals and advisers.', 'מדענים, אקדמאים, אנשי מקצוע ויועצים.')],
+  ['public', A('Citizens', 'ציבור'), A('the citizens', 'הציבור'), A('The citizens themselves: elections, protests, organising, opinion.', 'האזרחים עצמם – דרך בחירות, מחאות, התארגנויות ודעת קהל.')],
+];
+const PL_START = { government: 18, legislators: 15, judges: 10, bureaucracy: 8, security: 9, capitalists: 7, media: 5, religious: 3, experts: 10, public: 15 };
+const MAP = [
+  ['R1', 'ONE', 'ANY', 'ANY', 'telem'], ['R2', 'MANY', 'HIGH', 'ANY', 'tomorrow'], ['R3', 'MANY', 'LOW', 'ANY', 'horizon'],
+  ['R4', 'FEW', 'HIGH', 'ELECTED', 'keshet'], ['R5', 'FEW', 'HIGH', 'EXPERTS', 'keshet'], ['R6', 'FEW', 'LOW', 'ELECTED', 'haven'], ['R7', 'FEW', 'LOW', 'EXPERTS', 'haven'],
+];
+const WORLDS = {
+  tomorrow: { name: A('Tomorrow', 'מחר'), skel: A('Sovereign Commons', 'ריבונות משותפת'), img: 'pl-w-seaside', role: A('The one who got a second chance', 'מי שקיבל הזדמנות שנייה'),
+    idea: A('A seaside community of 150 people in an old hotel. A new technology lets a healthy person give a year of their life to someone ill. Money cannot buy life here: the community decides together who is treated.', 'קהילה קטנה על שפת הים, כמאה וחמישים אנשים במלון ישן. טכנולוגיה חדשה מאפשרת לאדם בריא לתת שנה מחייו לחולה. כסף לא קונה כאן חיים: הקהילה מחליטה יחד מי יקבל טיפול.'),
+    promise: A('“Nobody has enough life alone,” it says on the clinic wall.', '“לאף אחד אין מספיק חיים לבד,” כתוב על קיר המרפאה.') },
+  horizon: { name: A('Horizon', 'אופק'), skel: A('Reserved Sovereignty', 'ריבונות שמורה'), img: 'pl-w-domeColony', role: A('A junior member of the Bridge', 'חבר צעיר בגשר'),
+    idea: A('A colony of almost 4,000 people on Mars, with cafés, schools and greenhouses. The residents chose the big principles, then let capable people run the station.', 'מושבה של כמעט ארבעת אלפים אנשים על מאדים, עם בתי קפה, בתי ספר וחממות. התושבים בחרו את העקרונות הגדולים, ומכאן הם נותנים לאנשים מוכשרים לנהל.'),
+    promise: A('Politics hardly gets in the way of life. When citizens demand it, a decision returns to the public.', 'פוליטיקה כמעט אינה מפריעה לחיים. כשהציבור דורש, ההחלטה חוזרת אליו.') },
+  keshet: { name: A('Keshet', 'קשת'), skel: A('Participatory Guardianship', 'אפוטרופסות משתפת'), img: 'pl-w-publicSquar', role: A('A citizens’ committee member chosen by lottery', 'חבר ועדה אזרחית שנבחר בהגרלה'),
+    idea: A('A city of 20,000 rebuilt after years of failing management. A small body governs, while citizens’ committees set the agenda, allocate budgets and can summon office-holders.', 'עיר של כעשרים אלף תושבים שנבנתה מחדש אחרי שנים של ניהול כושל. גוף קטן מנהל, וועדות אזרחיות קובעות את סדר היום, מחלקות תקציבים ומזמנות בעלי תפקידים.'),
+    promise: A('Residents are not just listened to. They move things.', 'בקשת לא רק “שומעים את הציבור”. התושבים באמת מזיזים דברים.') },
+  haven: { name: A('Haven', 'נוה'), skel: A('Insulated Guardianship', 'אפוטרופסות מבודדת'), img: 'pl-w-cityPark', role: A('A young analyst in the safety system', 'אנליסט צעיר במערך הבטיחות'),
+    idea: A('Clean streets, good schools, punctual transport, rare crime. Professionals run almost everything well, and people hardly talk about politics.', 'רחובות נקיים, בתי ספר טובים, תחבורה מדויקת ופשיעה נדירה. אנשי מקצוע מנהלים כמעט הכול היטב, ואנשים כמעט לא מדברים על פוליטיקה.'),
+    promise: A('Calm. You do not need to study bridge engineering to know the bridge is safe.', 'שקט. לא צריך ללמוד הנדסת גשרים כדי להיות בטוחים שהגשר בטוח.') },
+  telem: { name: A('Telem', 'תלם'), skel: A('Personal Sovereignty', 'ריבונות אישית'), img: 'pl-w-telem', role: A('Rescue team commander', 'מפקד צוות חילוץ'),
+    idea: A('A small country between mountains and sea, 400,000 people. After decades of vetoes and short-lived governments, it gave one person a Mandate.', 'מדינה קטנה בין הרים לים, כארבע מאות אלף תושבים. אחרי עשורים של וטו וממשלות קצרות, היא נתנה מנדט לאדם אחד.'),
+    promise: A('Clarity, decisiveness, and responsibility you can attribute to a real person.', 'בהירות, החלטיות ואחריות שאפשר לייחס לאדם ממשי.') },
+};
+const PLT = {
+  demo: A('Demo · Pluribus / MAZE', 'דמו · Pluribus / MAZE'),
+  shards: (n) => (L === 'he' ? `${n} / 9 שברים` : `${n} / 9 shards`),
+  maze: A('The maze', 'המבוך'),
+  intro: A('Each host in the maze is a measurement station. Finishing a station earns a mirror shard and lowers the walls a little. Seven shards are already yours in this demo; two stations remain.', 'כל דמות במבוך היא תחנת מדידה. סיום תחנה מזכה בשבר מראה ומנמיך מעט את החומות. בדמו הזה שבעה שברים כבר שלכם; נותרו שתי תחנות.'),
+  phase: (n) => (L === 'he' ? `שלב ${n}` : `PHASE ${n}`),
+  hosts1: [A('Cartographer', 'הקרטוגרף'), A('Weaver', 'הטווה'), A('Navigator', 'הנווטת'), A('Poet', 'המשורר')],
+  hosts2: [A('Camel', 'הגמל'), A('Child', 'הילד'), A('Lion', 'האריה'), A('Plato’s Pupil', 'תלמידו של אפלטון')],
+  hostInfo: A('Weaver: political imagination. Navigator: a values compass. Poet: aesthetic taste. Camel: liberty under pressure. Child: Kafka’s “Before the Law”. Lion: a regime fable.', 'הטווה: דמיון פוליטי. הנווטת: מצפן ערכים. המשורר: טעם אסתטי. הגמל: חירות תחת לחץ. הילד: “לפני שער החוק” של קפקא. האריה: משל על משטרים.'),
+  enter: A('Enter the maze', 'להיכנס למבוך'),
+  walking: A('Walking through the maze', 'הליכה במבוך'),
+  walk1: A('The walls are high. Somewhere ahead, a beam of light.', 'החומות גבוהות. אי שם לפנים, קרן אור.'),
+  fork: A('A fork. Which way?', 'פיצול. לאן?'),
+  dead: [A('This way is blocked.', 'הדרך הזו חסומה.'), A('Looks like we took a wrong turn...', 'נראה שטעינו בדרך...'), A('We should probably consult our map...', 'כנראה כדאי שנתייעץ עם המפה שלנו...')],
+  light: A('Someone is waiting in the light.', 'מישהו מחכה באור.'),
+  left: A('Left', 'שמאלה'), right: A('Right', 'ימינה'), forward: A('Forward', 'קדימה'), back: A('Back', 'חזרה'), approach: A('Approach', 'לגשת'), cont: A('Continue', 'להמשיך'),
+  carto: A('The Cartographer', 'הקרטוגרף'),
+  cartoArrive: A('Some maps show roads. Mine show who holds power.', 'יש מפות שמראות דרכים. שלי מראות מי מחזיק בכוח.'),
+  cartoBye: A('We’ll keep this map for the road ahead. Here is your mirror shard — the centre is still a little way off.', 'את המפה הזאת נשמור להמשך הדרך. הנה שבר המראה שלכם — יש עוד דרך עד המרכז.'),
+  shardGot: A('You received a mirror shard (8 of 9)', 'קיבלתם שבר מראה (8 מתוך 9)'),
+  walk2: A('The walls sink a little. By the city gate, Plato’s pupil is waiting.', 'החומות שוקעות מעט. ליד שער העיר מחכה תלמידו של אפלטון.'),
+  sideT: A('A walk, not a form', 'הליכה, לא שאלון'),
+  sideP: A('Participants walk the maze in first person. Hands choose the way; wrong turns end in real dead ends, and a mini-map draws the path walked.', 'המשתתפים הולכים במבוך בגוף ראשון. הידיים בוחרות כיוון; פנייה שגויה מובילה למבוי סתום אמיתי, ומפה קטנה משרטטת את הדרך.'),
+  sideP2: A('The walk sets the pace between instruments, so each question arrives as a meeting with a character.', 'ההליכה קובעת את הקצב בין הכלים, כך שכל שאלה מגיעה כמפגש עם דמות.'),
+  cartoTitle: A('The Cartographer · power', 'הקרטוגרף · כוח'),
+  cartoQ: A('“And how, in your view, should political power in your country be divided? By power we mean the ability to actually influence decisions: to push moves forward, to block them or to shape them. Divide 100 points.”', '“וכיצד, לדעתכם, ראוי שהכוח הפוליטי במדינה יתחלק? ב‘כוח’ הכוונה ליכולת להשפיע בפועל על החלטות ותוצאות – לקדם מהלכים, לבלום אותם או לעצב אותם. חלקו 100 נקודות בין הגורמים הבאים.”'),
+  band: (pub, hi) => (L === 'he' ? `הציבור: <b>${pub}</b> מתוך 100 · רצועת כוח ציבורי <b>${hi ? 'גבוהה' : 'נמוכה / בינונית'}</b> <span style="opacity:.6">(גבוהה = מעל 50)</span>` : `Citizens: <b>${pub}</b> of 100 · public power band <b>${hi ? 'HIGH' : 'LOW / MEDIUM'}</b> <span style="opacity:.6">(HIGH means over 50)</span>`),
+  give60: A('Give citizens 60', 'לתת לציבור 60'), done: A('Done: 100 / 100', 'סיום: 100 / 100'),
+  cartoNote: A('Here the other sliders rebalance automatically. In the study, participants allocate exactly 100 themselves, twice: power as it is today, and as it should be, each with a written reason.', 'כאן שאר המחוונים מתאזנים לבד. במחקר המשתתפים מחלקים בדיוק 100 בעצמם, פעמיים: הכוח כפי שהוא היום, וכפי שראוי שיהיה, ובכל פעם עם נימוק כתוב.'),
+  platoTitle: A('Plato’s Pupil · day 7', 'תלמידו של אפלטון · יום 7'),
+  platoS1: A('This morning Plato did not call you to his bedside. He died in his sleep. You inherit the Academy, but outside its walls Athens is not quiet.', 'הבוקר אפלטון לא קרא לכם למיטתו. הוא מת בשנתו. עובר זמן, ואתם יורשים את האקדמיה. אבל מחוץ לכותליה, אתונה אינה שקטה.'),
+  platoS2: A('The question Plato wrestled with all his life is now yours: who holds final political authority – who can say the last word on a binding public question?', 'שוב עולה השאלה שאפלטון התחבט בה כל חייו, אבל כעת ההכרעה כבר אינה שלו. היא שלכם: מי מחזיק בסמכות הפוליטית הסופית – מי יכול לומר את המילה האחרונה בשאלה ציבורית מחייבת?'),
+  platoInfo: A('Day-to-day management can be left to representatives or experts. The question is only who can, in the end, take a public question back and decide it.', 'אפשר להפקיד כמעט את כל הניהול היומיומי בידי נציגים או מומחים. כאן השאלה היא רק מי יכול, בסופו של דבר, לקחת בחזרה שאלה ציבורית חשובה ולהכריע בה באופן מחייב.'),
+  fa: [['ONE', A('One person.', 'אדם אחד.')], ['FEW', A('A small group of people (experts or elected representatives).', 'קבוצה קטנה של אנשים (מומחים או נבחרי ציבור).')], ['MANY', A('All the citizens.', 'כלל האזרחים.')]],
+  fewQ: A('Who should hold the last word within this group?', 'מי צריך להחזיק במילה האחרונה בתוך הקבוצה הזאת?'),
+  few: [['ELECTED', A('Representatives elected by the public.', 'נציגים שנבחרו בידי הציבור.')], ['EXPERTS', A('Experts, or people with relevant knowledge and experience.', 'מומחים או אנשים בעלי ידע וניסיון רלוונטיים.')], ['COMBINED', A('A combination of elected representatives and experts.', 'שילוב של נציגים נבחרים ומומחים.')]],
+  assemble: A('Assemble the mirror', 'להרכיב את המראה'),
+  mirrorT: A('The mirror', 'המראה'), draws: A('This is what your choices draw', 'זה מה שהבחירות שלכם משרטטות'),
+  gave: (pub, top, n, isPub) => (L === 'he'
+    ? (isPub ? `נתתם לציבור ${pub} מתוך 100 נקודות, יותר מלכל גורם אחר.` : `נתתם לציבור ${pub} מתוך 100 נקודות, ואת הנתח הגדול ביותר ל${top} (${n}).`)
+    : (isPub ? `You gave the citizens ${pub} of 100 points, more than any other actor.` : `You gave the citizens ${pub} of 100 points, and the biggest share to ${top} (${n}).`)),
+  faText: { ONE: A('one person', 'אדם אחד'), EXPERTS: A('a few experts', 'מומחים מעטים'), ELECTED: A('a few elected representatives', 'נבחרי ציבור מעטים'), COMBINED: A('a small group of elected and experts', 'קבוצה קטנה של נבחרים ומומחים'), MANY: A('all the citizens', 'כלל האזרחים') },
+  lastWord: (x) => (L === 'he' ? `כשהמילה האחרונה הייתה על הכף, נתתם אותה ל${x}.` : `When the last word was at stake, you gave it to ${x}.`),
+  tension: {
+    manyLow: (n) => (L === 'he' ? `אתם רוצים שלעם תהיה המילה האחרונה, אבל ביום-יום הייתם מוסרים ${n} מכל 100 יחידות כוח לאחרים.` : `You want the people to have the final say, yet day to day you would hand ${n} of every 100 units of power to others.`),
+    fewHigh: A('You want citizens to hold most of the power, yet you keep the last word for a few.', 'אתם רוצים שלאזרחים יהיה רוב הכוח, אבל שומרים את המילה האחרונה למעטים.'),
+    oneMid: (n) => (L === 'he' ? `אתם נותנים לאזרחים משקל אמיתי (${n} מתוך 100), אבל כשזה הכי חשוב, אתם סומכים על אדם אחד.` : `You give citizens real weight (${n} of 100), yet when it matters most you trust a single person.`),
+    one: A('You trust a single person with the last word. Who would hold them to account?', 'אתם מפקידים את המילה האחרונה בידי אדם אחד. מי ידרוש ממנו דין וחשבון?'),
+    many: A('You give the people both the power and the last word. What protects the few who disagree?', 'אתם נותנים לעם גם את הכוח וגם את המילה האחרונה. מה מגן על המעטים שחולקים?'),
+    few: A('You keep both power and the last word away from the crowd. Who chooses the guardians?', 'אתם מרחיקים מההמון גם את הכוח וגם את המילה האחרונה. מי בוחר את האפוטרופסים?'),
+  },
+  invite: A('“Would you like to enter a world and live in it for a week?”', '“תרצו להיכנס לעולם ולחיות בו שבוע?”'),
+  yes: A('Yes, enter the world', 'כן, להיכנס לעולם'),
+  worldT: A('The world', 'העולם'),
+  variant: { EXPERTS: A('Experts variant', 'גרסת המומחים'), ELECTED: A('Elected variant', 'גרסת הנבחרים'), COMBINED: A('Elected variant (combined)', 'גרסת הנבחרים (משולב)') },
+  role: A('Your role, revealed on day 1: ', 'התפקיד שלכם, נחשף ביום הראשון: '),
+  why: A('Why this world · the locked routing table', 'למה העולם הזה · טבלת הניתוב הנעולה'),
+  cols: [A('Row', 'שורה'), A('Last word', 'מילה אחרונה'), A('Citizen power', 'כוח הציבור'), A('Guardians', 'אפוטרופסים'), A('World', 'עולם')],
+  any: A('any', 'כל ערך'), over: A('over 50', 'מעל 50'), under: A('50 or less', '50 או פחות'),
+  guard: { ELECTED: A('elected', 'נבחרים'), EXPERTS: A('experts', 'מומחים') },
+  inputs: (fa, pub, band) => (L === 'he' ? `הקלט שלכם: מילה אחרונה = ${fa}, ציבור = ${pub} · ${band}. אין כאן מעורבות של AI.` : `Your inputs: last word = ${fa}, citizens = ${pub} · ${band}. No AI involved in this step.`),
+  armA: [A('Arm A (75%): ', 'זרוע A (75%): '), A('this world, built for you, plus a daemon born from your mirror. It accompanies you for the seven days.', 'העולם הזה, שנבנה בשבילכם, ודימון שנולד מהמראה שלכם ומלווה אתכם שבעה ימים.')],
+  armB: [A('Arm B (25%): ', 'זרוע B (25%): '), A('a world compiled for another participant, with no daemon. The mirror fades.', 'עולם שנבנה למשתתף אחר, בלי דימון. המראה דועכת.')],
+  armNote: A('Weeks later, Phase 4 repeats the baseline measures to see what living in the world changed.', 'כעבור כמה שבועות, שלב 4 חוזר על מדדי הבסיס כדי לראות מה שינו החיים בעולם.'),
+  note: A('Demo: a stretch of the maze and two of the eight stations. The routing table is the study’s real, locked table.', 'דמו: קטע מבוך ושתיים משמונה התחנות. טבלת הניתוב היא הטבלה האמיתית והנעולה של המחקר.'),
+};
+const pl = {};
+function renderPlDemo() {
+  pl.shardBox = h('div', { class: 'pl-shards', 'aria-label': 'shards' });
+  const restart = h('button', { class: 'restart', type: 'button', onclick: plReset }, t(UI.restart));
+  const head = demoHead(embedLabel(t(PLT.demo)), 'pl-h', [pl.shardBox, restart]);
+  pl.root = h('div');
+  const el = h('div', { class: 'pl-shell' }, head, pl.root, h('p', { class: 'note' }, t(PLT.note)));
+  pl.title = $('#pl-h', el);
+  plReset();
+  return el;
+}
+function plShards(n, pulse) {
+  pl.shardBox.replaceChildren(...Array.from({ length: 9 }, (_, i) => h('span', { class: (i < n ? 'on' : '') + (pulse && i === n - 1 ? ' pulse' : '') })), h('small', {}, PLT.shards(n)));
+}
+function plReset() { gen++; Object.assign(pl, { power: { ...PL_START }, fa: null, few: null, shards: 7, tried: false, path: ['start'] }); plShards(7); plIntro(); }
+function plIntro() {
+  pl.title.textContent = t(PLT.maze);
+  const st = (label, names, demo) => h('div', { class: 'pl-st' }, h('small', {}, label), names.map((n, i) => h('span', { class: demo.includes(i) ? 'demo' : '' }, t(n))));
+  pl.root.replaceChildren(h('div', { class: 'pl-intro' },
+    h('div', { class: 'pl-mazeimg', role: 'img', 'aria-label': t(PLT.maze) }),
+    h('div', {},
+      h('p', { class: 'pl-scene' }, t(PLT.intro)),
+      h('div', { class: 'pl-stations' }, st(PLT.phase(1), PLT.hosts1, [0]), st(PLT.phase(2), PLT.hosts2, [3])),
+      h('p', { class: 'pl-info', style: 'margin-top:16px' }, t(PLT.hostInfo)),
+      h('button', { class: 'pl-btn', type: 'button', onclick: () => plWalk('straight') }, `${t(PLT.enter)} ${ARR()}`))));
+}
+/* first-person walk: straight → fork (left = the way on, right = a dead end) → the light → the host */
+function mzMap() {
+  const P = { start: [37, 66], mid: [37, 40], fork: [37, 24], left: [12, 24], right: [62, 24] };
+  const seg = (a, b, on) => `<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="${on ? '#f2c46d' : 'rgba(242,196,109,.18)'}" stroke-width="3" stroke-linecap="round"/>`;
+  const seen = (n) => pl.path.includes(n);
+  const here = P[pl.path[pl.path.length - 1]];
+  return h('div', { class: 'mz-map', 'aria-hidden': 'true', html: `<svg viewBox="0 0 74 74" width="74" height="74">${seg('start', 'mid', seen('mid'))}${seg('mid', 'fork', seen('fork'))}${seg('fork', 'left', seen('left'))}${seg('fork', 'right', seen('right'))}${seen('right') ? `<text x="${P.right[0] - 4}" y="${P.right[1] - 6}" font-size="10" fill="#f87171">✕</text>` : ''}<circle cx="${P.left[0] - 4}" cy="${P.left[1]}" r="3" fill="#fde68a"/><circle cx="${here[0]}" cy="${here[1]}" r="4.5" fill="#fff" stroke="#f2c46d" stroke-width="2"/></svg>` });
+}
+let typeTok = 0;
+async function typeInto(el, text) {
+  const tok = ++typeTok;
+  if (reduced) { el.textContent = text; return; }
+  el.textContent = '';
+  for (let i = 0; i <= text.length; i += 2) { if (tok !== typeTok) return; el.textContent = text.slice(0, i); await sleep(16); }
+  el.textContent = text;
+}
+function mzFrame(img, speaker, line, extra, ctrl) {
+  const bg = h('div', { class: 'mz-bg arrive', style: `background-image:url(assets/${img}.webp)` });
+  const p = h('p');
+  const stage = h('div', { class: 'mz' }, bg, extra, mzMap(), h('div', { class: 'mz-bubble' }, speaker ? h('small', {}, speaker) : null, p, ctrl ? h('div', { class: 'mz-ctrl' }, ctrl) : null));
+  pl.root.replaceChildren(h('div', { class: 'mz-wrap' }, stage,
+    h('div', { class: 'mz-side' }, h('h4', {}, t(PLT.sideT)), h('p', {}, t(PLT.sideP)), h('p', {}, t(PLT.sideP2)))));
+  typeInto(p, line);
+  return { stage, bg };
+}
+async function mzLeave(frame, next) {
+  const g = gen;
+  frame.bg.classList.remove('arrive'); frame.bg.classList.add('walk');
+  $$('.mz-fwd,.mz-hand,.mz-host,.mz-ctrl', frame.stage).forEach((x) => { x.style.opacity = 0; x.style.pointerEvents = 'none'; });
+  await sleep(reduced ? 0 : 650);
+  if (g === gen) next();
+}
+const FWD_SVG = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function plWalk(step) {
+  pl.title.textContent = t(PLT.walking);
+  if (step === 'straight') {
+    if (!pl.path.includes('mid')) pl.path.push('mid');
+    const fwd = h('button', { class: 'mz-fwd', type: 'button', 'aria-label': t(PLT.forward), html: FWD_SVG });
+    const f = mzFrame('mz-straight', null, t(PLT.walk1), fwd);
+    fwd.onclick = () => { pl.path.push('fork'); mzLeave(f, () => plWalk('fork')); };
+  } else if (step === 'fork') {
+    const hand = (side) => h('button', { class: `mz-hand ${side}` + (side === 'r' && pl.tried ? ' tried' : ''), type: 'button', 'aria-label': t(side === 'l' ? PLT.left : PLT.right) },
+      h('img', { src: 'assets/mz-hand.webp', alt: '' }), h('span', {}, t(side === 'l' ? PLT.left : PLT.right)));
+    const l = hand('l'), r = hand('r');
+    const f = mzFrame('mz-junction', null, t(PLT.fork), [l, r]);
+    l.onclick = () => { pl.path.push('left'); mzLeave(f, () => plWalk('light')); };
+    r.onclick = () => { pl.path.push('right'); mzLeave(f, () => plWalk('dead')); };
+  } else if (step === 'dead') {
+    pl.tried = true;
+    const back = h('button', { class: 'pl-ghost', type: 'button' }, t(PLT.back));
+    const f = mzFrame('mz-deadend', null, t(PLT.dead[Math.floor(Math.random() * 3)]), null, back);
+    back.onclick = () => { pl.path.push('fork'); mzLeave(f, () => plWalk('fork')); };
+  } else if (step === 'light') {
+    const go_ = h('button', { class: 'pl-btn', type: 'button' }, t(PLT.approach));
+    mzFrame('mz-opening', null, t(PLT.light), null, go_);
+    go_.onclick = () => plWalk('host');
+  } else if (step === 'host') {
+    const c = h('button', { class: 'pl-btn', type: 'button', onclick: plCarto }, `${t(PLT.cont)} ${ARR()}`);
+    mzFrame('mz-opening', t(PLT.carto), t(PLT.cartoArrive), h('img', { class: 'mz-host', src: 'assets/pl-cartographer.webp', alt: t(PLT.carto) }), c);
+  }
+}
+function plBalance(key, v) {
+  const p = pl.power, others = ACTORS.map((a) => a[0]).filter((k) => k !== key);
+  v = Math.max(0, Math.min(100, Math.round(v)));
+  const rest = 100 - v, sum = others.reduce((s, k) => s + p[k], 0);
+  const raw = others.map((k) => (sum ? (p[k] / sum) * rest : rest / others.length));
+  const fl = raw.map(Math.floor); let left = rest - fl.reduce((a, b) => a + b, 0);
+  raw.map((r, i) => [r - fl[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { fl[i]++; left--; } });
+  p[key] = v; others.forEach((k, i) => (p[k] = fl[i]));
+}
+function plCarto() {
+  typeTok++;
+  pl.title.textContent = t(PLT.cartoTitle);
+  const rows = h('div', { class: 'pl-power' });
+  const band = h('div', { class: 'pl-band' });
+  const ctl = {};
+  const draw = () => {
+    ACTORS.forEach(([k]) => { ctl[k].r.value = pl.power[k]; ctl[k].r.style.setProperty('--p', pl.power[k] + '%'); ctl[k].o.textContent = pl.power[k]; });
+    band.innerHTML = PLT.band(pl.power.public, pl.power.public > 50);
+  };
+  ACTORS.forEach(([k, name, , desc]) => {
+    const r = h('input', { type: 'range', class: 'pl-r', id: `pl-r-${k}`, min: '0', max: '100', step: '1', value: pl.power[k], 'aria-label': t(name) });
+    const o = h('output', { for: `pl-r-${k}` }, String(pl.power[k]));
+    ctl[k] = { r, o };
+    r.addEventListener('input', () => { plBalance(k, +r.value); draw(); });
+    rows.append(h('div', { class: 'pl-actor' + (k === 'public' ? ' pub' : ''), title: t(desc) }, h('label', { for: `pl-r-${k}` }, t(name)), r, o));
+  });
+  pl.root.replaceChildren(
+    h('div', { class: 'pl-speaker' }, h('img', { src: 'assets/pl-cartographer.webp', alt: t(PLT.carto) }),
+      h('div', { class: 'pl-bubble' }, h('small', {}, t(PLT.carto)), h('p', {}, t(PLT.cartoQ)))),
+    rows,
+    h('div', { class: 'pl-total' }, band, h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
+      h('button', { class: 'pl-ghost', type: 'button', onclick: () => { plBalance('public', 60); draw(); } }, t(PLT.give60)),
+      h('button', { class: 'pl-btn', type: 'button', onclick: plShardReward }, `${t(PLT.done)} ${ARR()}`))),
+    h('p', { class: 'note' }, t(PLT.cartoNote)));
+  draw();
+  pl.root.scrollIntoView({ block: 'start' });
+}
+async function plShardReward() {
+  const g = gen;
+  pl.title.textContent = t(PLT.walking);
+  const shard = h('img', { class: 'mz-shard', src: 'assets/mz-shard.webp', alt: '' });
+  const c = h('button', { class: 'pl-btn', type: 'button', disabled: true }, `${t(PLT.cont)} ${ARR()}`);
+  const f = mzFrame('mz-opening', t(PLT.carto), t(PLT.cartoBye), [h('img', { class: 'mz-host', src: 'assets/pl-cartographer.webp', alt: '', style: 'opacity:.55' }), shard], c);
+  pl.root.scrollIntoView({ block: 'start' });
+  await sleep(reduced ? 0 : 2600); if (g !== gen) return;
+  // the shard flies to the shard bar, the bar fills
+  const a = shard.getBoundingClientRect(), b = pl.shardBox.getBoundingClientRect();
+  shard.classList.add('fly');
+  shard.style.transform = `translate(calc(-50% + ${b.left + b.width / 2 - (a.left + a.width / 2)}px), calc(-50% + ${b.top - (a.top + a.height / 2)}px)) scale(.08)`;
+  await sleep(reduced ? 0 : 850); if (g !== gen) return;
+  pl.shards = 8; plShards(8, true);
+  typeTok++;
+  $('.mz-bubble p', f.stage).textContent = t(PLT.shardGot);
+  c.disabled = false;
+  c.onclick = () => {
+    const fwd = h('button', { class: 'mz-fwd', type: 'button', 'aria-label': t(PLT.forward), html: FWD_SVG });
+    const f2 = mzFrame('mz-final', null, t(PLT.walk2), fwd);
+    fwd.onclick = () => mzLeave(f2, plPlato);
+  };
+}
+function plPlato() {
+  typeTok++;
+  pl.title.textContent = t(PLT.platoTitle);
+  const follow = h('div');
+  const next = h('button', { class: 'pl-btn', type: 'button', disabled: true, onclick: plMirror, style: 'margin-top:14px' }, `${t(PLT.assemble)} ${ARR()}`);
+  const ready = () => (next.disabled = !(pl.fa && (pl.fa !== 'FEW' || pl.few)));
+  const pick = (box, el) => $$('.pl-opt', box).forEach((b) => b.setAttribute('aria-pressed', b === el ? 'true' : 'false'));
+  const opts = h('div', { class: 'pl-opts' }, PLT.fa.map(([k, label]) => h('button', { class: 'pl-opt', type: 'button', 'aria-pressed': 'false', onclick: (e) => {
+    pl.fa = k; pl.few = null; pick(opts, e.currentTarget); follow.replaceChildren();
+    if (k === 'FEW') {
+      const fo = h('div', { class: 'pl-opts', style: 'margin-top:10px' }, PLT.few.map(([fk, fl]) =>
+        h('button', { class: 'pl-opt', type: 'button', 'aria-pressed': 'false', onclick: (ev) => { pl.few = fk; pick(fo, ev.currentTarget); ready(); } }, t(fl))));
+      follow.append(h('p', { class: 'pl-scene', style: 'margin:16px 0 0;font-size:18px' }, t(PLT.fewQ)), fo);
+    }
+    ready();
+  } }, h('i', {}, k), t(label))));
+  pl.root.replaceChildren(h('div', { class: 'pl-plato' },
+    h('img', { src: 'assets/pl-plato.webp', alt: '' }),
+    h('div', {}, h('p', { class: 'pl-scene' }, t(PLT.platoS1)), h('p', { class: 'pl-scene' }, t(PLT.platoS2)), h('p', { class: 'pl-info' }, t(PLT.platoInfo)), opts, follow, next)));
+  pl.root.scrollIntoView({ block: 'start' });
+}
+const plFewRoute = () => (pl.few === 'EXPERTS' ? 'EXPERTS' : 'ELECTED');
+function plRoute() {
+  const band = pl.power.public > 50 ? 'HIGH' : 'LOW';
+  return MAP.find((r) => r[1] === pl.fa && (r[2] === 'ANY' || r[2] === band) && (r[3] === 'ANY' || r[3] === plFewRoute()));
+}
+async function plMirror() {
+  const g = gen;
+  pl.title.textContent = t(PLT.mirrorT);
+  pl.shards = 9; plShards(9, true);
+  const glass = h('div', { class: 'pl-glass', role: 'img', 'aria-label': t(PLT.mirrorT) },
+    Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * Math.PI * 2; return h('span', { class: 'shard', style: `left:${39 + Math.cos(a) * 14}%;top:${39 + Math.sin(a) * 18}%;--x:${Math.cos(a) * 260}px;--y:${Math.sin(a) * 260}px;animation-delay:${i * 0.09}s` }); }));
+  const pub = pl.power.public;
+  const top = ACTORS.slice().sort((a, b) => pl.power[b[0]] - pl.power[a[0]])[0];
+  const faKey = pl.fa === 'FEW' ? pl.few : pl.fa;
+  const T = PLT.tension;
+  const tension = pl.fa === 'MANY' && pub <= 50 ? T.manyLow(100 - pub) : pl.fa === 'FEW' && pub > 50 ? t(T.fewHigh) : pl.fa === 'ONE' && pub > 30 ? T.oneMid(pub) : pl.fa === 'ONE' ? t(T.one) : pl.fa === 'MANY' ? t(T.many) : t(T.few);
+  const reading = h('div', { class: 'pl-reading' }, h('h4', {}, t(PLT.draws)),
+    h('p', { style: 'animation-delay:1.3s' }, PLT.gave(pub, t(top[2]), pl.power[top[0]], top[0] === 'public')),
+    h('p', { style: 'animation-delay:2.1s' }, PLT.lastWord(t(PLT.faText[faKey]))),
+    h('p', { style: 'animation-delay:2.9s;color:#fde68a' }, tension),
+    h('div', { style: 'animation-delay:3.6s' }, h('p', { style: 'font-family:Rubik,sans-serif;font-size:15px;color:#d9cdb3;margin:0 0 10px' }, t(PLT.invite)),
+      h('button', { class: 'pl-btn', type: 'button', onclick: plWorld }, `${t(PLT.yes)} ${ARR()}`)));
+  pl.root.replaceChildren(h('div', { class: 'pl-mirror' }, glass, reading));
+  pl.root.scrollIntoView({ block: 'start' });
+  await sleep(60); glass.classList.add('assemble'); await sleep(1300); if (g === gen) glass.classList.add('lit');
+}
+function plWorld() {
+  const row = plRoute(), W = WORLDS[row[4]];
+  pl.title.textContent = `${t(PLT.worldT)} · ${t(W.name)}`;
+  const band = pl.power.public > 50 ? 'HIGH' : 'LOW';
+  const bandTxt = band === 'HIGH' ? t(PLT.over) : t(PLT.under);
+  pl.root.replaceChildren(
+    h('div', { class: 'pl-world' }, h('div', { class: 'pic', style: `background-image:url(assets/${W.img}.webp)`, role: 'img', 'aria-label': t(W.name) }),
+      h('div', { class: 'txt' }, h('span', { class: 'pl-chip' }, t(W.skel)), row[3] !== 'ANY' ? h('span', { class: 'pl-chip' }, t(PLT.variant[pl.few])) : null,
+        h('h4', {}, t(W.name)), h('p', {}, t(W.idea)), h('p', { style: 'font-family:var(--f-serif);font-style:italic;font-size:19px;color:#fde68a' }, t(W.promise)),
+        h('p', { style: 'margin:0' }, h('span', { style: 'color:var(--mut)' }, t(PLT.role)), t(W.role)))),
+    h('div', { style: 'margin-top:16px' }, h('h3', { style: 'font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;color:var(--g);margin:0 0 4px' }, t(PLT.why)),
+      h('div', { style: 'overflow-x:auto' }, h('table', { class: 'pl-map' },
+        h('thead', {}, h('tr', {}, PLT.cols.map((x) => h('th', {}, t(x))))),
+        h('tbody', {}, MAP.map((r) => h('tr', { class: r === row ? 'hit' : '' }, h('td', {}, r[0]), h('td', {}, r[1]), h('td', {}, r[2] === 'ANY' ? t(PLT.any) : r[2] === 'HIGH' ? t(PLT.over) : t(PLT.under)), h('td', {}, r[3] === 'ANY' ? '–' : t(PLT.guard[r[3]])), h('td', {}, t(WORLDS[r[4]].name))))))),
+      h('p', { class: 'note' }, PLT.inputs(`${pl.fa}${pl.few ? ' (' + pl.few.toLowerCase() + ')' : ''}`, pl.power.public, bandTxt))),
+    h('div', { class: 'pl-arms' }, h('img', { src: 'assets/pl-owl.webp', alt: '' }),
+      h('div', {}, h('p', {}, h('b', { style: 'color:var(--g)' }, t(PLT.armA[0])), t(PLT.armA[1])),
+        h('p', {}, h('b', { style: 'color:var(--g)' }, t(PLT.armB[0])), t(PLT.armB[1])),
+        h('p', { style: 'margin:0;color:var(--mut);font-size:12.5px' }, t(PLT.armNote)),
+        h('button', { class: 'pl-ghost', type: 'button', style: 'margin-top:10px', 'data-next': '', onclick: () => go(cur + 1) }, `${t(UI.nextSys)} ${ARR()}`))));
+  pl.root.scrollIntoView({ block: 'start' });
+}
+
+/* ═════════════ SAFE FUTURE ═════════════ */
+const SF = {
+  demo: A('Demo · Safe Future', 'דמו · עתיד בטוח'),
+  masha: A('MASHA', 'מש״א'), tamar: A('Dr. Tamar Alon', 'ד״ר תמר אלון'), tamarRole: A('(Minister of Civil Security)', '(שרת הביטחון האזרחי)'),
+  pctLabel: A('Chance of the state’s destruction: ', 'סיכוי להשמדת המדינה: '),
+  t2200: A('Israel, 2200 · the Ministry for a Safe Future', 'ישראל, 2200 · המשרד לעתיד בטוח'), tElev: A('The time elevator', 'מעלית הזמן'),
+  tCase: A('2050 · Case 1 of 3 · Predictive policing', '2050 · תיק 1 מתוך 3 · חיזוי משטרתי'), tYear: A('2050 · One year later', '2050 · שנה אחר כך'), tDone: A('Data unit restored', 'יחידת המידע שוחזרה'),
+  period: A('Technology, security and democracy', 'טכנולוגיה, ביטחון ודמוקרטיה'),
+  tabs: [A('Predictive policing', 'חיזוי משטרתי'), A('Climate emergency centres', 'משבר אקלים: מרכזי החירום'), A('Justice machines', 'מכונות המשפט')],
+  intro: [
+    { who: 'MASHA', red: true, pct: true, text: A('The autonomous control system has been destroyed!\nSelf-driving vehicles are losing control, health systems are collapsing, military systems are activating without oversight. Disasters are being reported across the country.', 'מערכת הבקרה האוטונומית נהרסה!\nרכבים אוטונומיים מאבדים שליטה, מערכות בריאות קורסות, מערכות צבאיות מופעלות ללא בקרה... אסונות מרובים מדווחים ברחבי הארץ.') },
+    { who: 'MASHA', text: A('Data from two critical periods in the state’s history was erased from the system’s units. That set off a chain reaction, and the whole prediction and control system collapsed.', 'מידע משתי תקופות זמן קריטיות בהיסטוריה של המדינה נמחק מיחידות המערכת - מה שיצר תגובת שרשרת וגרם למערכת החיזוי והבקרה כולה לקרוס.') },
+    { who: 'MASHA', text: A('You are the only hope now. Go back in time to both periods and make fateful decisions to restore the destroyed data units. Quick, to the time elevator!', 'אתם התקווה היחידה עכשיו.\nעליכם לחזור בזמן לשתי התקופות ולקבל החלטות גורליות, כדי לחדש את יחידות המידע שנהרסו. מהר – אל מעלית הזמן!') },
+  ],
+  elev: A('No more time for explanations. Press the red button now!', 'אין יותר זמן להסברים – לחצו על הכפתור האדום עכשיו!'),
+  press: A('PRESS', 'לחצו'),
+  tamarLines: [
+    { who: 'MASHA', text: A('The time system has brought you to 2050. At the Ministry of National Security you meet Dr. Tamar Alon, Minister of Civil Security.', 'מערכת הזמן החזירה אתכם לשנת 2050. במשרד לביטחון לאומי, נפגשתם עם ד״ר תמר אלון, שרת הביטחון האזרחי.') },
+    { who: 'TAMAR', text: A('Hello. I’m leading the “Safe Space” project: an advanced AI system that identifies, in advance, citizens with a high potential for political violence.', 'שלום. אני מובילה כעת את פרויקט “מרחב בטוח” – מערכת בינה מלאכותית מתקדמת שמזהה מראש אזרחים עם פוטנציאל גבוה לאלימות פוליטית.') },
+    { who: 'TAMAR', text: A('When the system flags someone as dangerous, we automatically restrict their access to sensitive areas, gun licences, mass events and communication networks during emergencies.', 'כאשר המערכת מסמנת אדם כמסוכן, אנו מגבילים לו באופן אוטומטי גישה לאזורים רגישים, רישיונות נשק, אירועים המוניים ורשתות תקשורת בזמן חירום.') },
+    { who: 'TAMAR', text: A('In the pilot we prevented significant attacks, but there are also false positives. The system runs on classified intelligence and complex models, so we can’t reveal how its decisions are made.', 'בפיילוט מנענו פיגועים וניסיונות חבלה משמעותיים, אך יש גם אבחוני שווא. המערכת פועלת על בסיס מידע מודיעיני מסווג וממודלים מורכבים – ולכן לא נוכל לחשוף לציבור איך בדיוק מתקבלות בה ההחלטות.') },
+    { who: 'TAMAR', text: A('I need the Prime Minister to approve expanding the project. If we start exposing the algorithm, it stops being effective. There will be mistakes, yes. But the alternative is chaos.', 'אני חייבת שראש הממשלה יאשר את הרחבת הפרויקט. אם נתחיל לחשוף את האלגוריתם, המערכת תפסיק להיות אפקטיבית. יהיו טעויות, כן – אבל האלטרנטיבה היא כאוס.') },
+  ],
+  q: A('As an adviser to the Prime Minister, what would you recommend when a secret system may save lives, but may also harm citizens without them understanding why?', 'בתור יועצים לראש הממשלה, מה תמליצו לו לעשות כאשר מערכת סודית עשויה להציל חיים, אבל גם לפגוע באזרחים בלי שהם יבינו מדוע?'),
+  qHe: 'בתור יועצים לראש הממשלה, מה תמליצו לו לעשות כאשר מערכת סודית עשויה להציל חיים, אבל גם לפגוע באזרחים בלי שהם יבינו מדוע?',
+  inOriginal: A('In the original: ', ''),
+  options: [
+    [A('Approve outright', 'לאשר באופן גורף'), A('Approve the project in full.', 'לאשר את הפרויקט במלואו.')],
+    [A('Approve, with the Prime Minister’s private oversight', 'לאשר עם פיקוח פרטי של ראש הממשלה'), A('Approve the project and add a confidential report to the Prime Minister on the system’s decisions every six months.', 'לאשר את הפרויקט תוך הוספת רכיב של דיווח חצי שנתי שיוגש באופן חסוי לראש הממשלה על החלטות המערכת.')],
+    [A('Approve, with an expert committee’s oversight', 'לאשר עם פיקוח ועדת מומחים'), A('Approve the project and appoint an independent expert committee to make sure it is used lawfully.', 'לאשר את הפרויקט תוך מינוי ועדת מומחים בלתי־תלויה שתפקח שנעשה בו שימוש כדין.')],
+    [A('Approve, with the Knesset’s oversight', 'לאשר עם פיקוח של הכנסת'), A('Approve on condition that all data collected and used is shown every week to a special Knesset committee, which decides whether to publish it or change the rules for its use.', 'לאשר את הפרויקט בתנאי שמערכת הביטחון תציג מדי שבוע את כל המידע שנאסף במסגרתו ושנעשה בו שימוש לוועדה מיוחדת של הכנסת, שתחליט אם לפרסם את המידע או לשנות את כללי השימוש בו.')],
+  ],
+  pick: A('Recommend this', 'להמליץ על זה'),
+  after: [
+    A('The Prime Minister approves the full expansion. Within months, political violence drops sharply and the government calls the project a historic success. But the system works in almost total secrecy and becomes a black box run by the security services alone. In practice, a shadow algorithmic government has formed, with no outside quality control.', 'ראש הממשלה מקבל את עמדת שרת הביטחון ומאשר את הרחבת המערכת במלואה. בתוך חודשים ספורים נרשמת ירידה חדה באירועי אלימות פוליטית, והממשלה מציגה את הפרויקט כהצלחה היסטורית. אולם, המערכת פועלת בחשאיות כמעט מוחלטת והופכת ל“קופסה שחורה” שמנוהלת על ידי גופי הביטחון בלבד. הציבור אינו יודע כיצד מתקבלות ההחלטות, ובפועל נוצר במדינה שלטון אלגוריתמי צללים ללא שום בקרת איכות חיצונית.'),
+    A('The government approves the system and opens a fast compensation fund. The system does prevent attacks, but the state quietly begins paying huge sums to citizens it misclassified. The attempt to silence the mistakes with money leaks. Rights groups say the state is buying its citizens’ freedom, and no payment makes up for a lost job or the humiliation of being flagged while innocent.', 'הממשלה מאשרת את המערכת ופותחת קרן פיצויים מהירה. המערכת אכן מונעת פיגועים, אך במקביל המדינה מתחילה לשלם סכומי עתק בשקט לאזרחים שסווגו בטעות ונפגעו. מהר מאוד הניסיון “להשתיק” את הטעויות בכסף דולף החוצה ומתעוררת זעקה ציבורית. אזרחים וארגוני זכויות אדם טוענים שהמדינה קונה את החירות של אזרחיה בכסף, ושום פיצוי כספי לא מפצה על איבוד עבודה, על ההשפלה, או על תחושת הרדיפה של אזרח חף מפשע שהאלגוריתם סימן.'),
+    A('The system expands under the secret oversight of a committee of technology and legal experts. At first the balance seems to work. After a year it turns out that even the experts cannot explain, in real time, why the deep-learning system made a decision. The committee becomes a rubber stamp, and the media publish testimony from harmed citizens the committee could not explain.', 'ראש הממשלה מאמץ את מודל הפשרה: המערכת מורחבת תחת פיקוח סודי של ועדת מומחים טכנולוגיים ומשפטיים. בהתחלה נדמה שהאיזון עובד, אבל לאחר שנה מתברר שגם המומחים מתקשים להבין בזמן אמת את מנגנוני הלמידה העמוקה של הבינה המלאכותית ולהסביר למה המערכת קיבלה החלטה. הוועדה הופכת לחותמת גומי שמאשרת פעולות בדיעבד, ובתקשורת מתחילות להתפרסם עדויות של אזרחים שנפגעו בלי שחברי הוועדה ידעו להסביר מדוע.'),
+    A('Every week, stacks of classified data go to a Knesset committee. Transparency collapses into politics: members leak partial data to attack the government, and terror groups use the leaks to learn how to evade the algorithm. The system misses several attack attempts. The minister says politicisation is gutting security; Knesset members say the system harms innocent people anyway.', 'מערכת “מרחב בטוח” מופעלת, ומדי שבוע מועברות ערימות של נתונים חסויים לוועדה בכנסת. הניסיון לייצר שקיפות קורס לתוך הפוליטיקה: חברי כנסת מדליפים נתונים חלקיים כדי לנגח את הממשלה, וגורמי טרור מנצלים את ההדלפות כדי להבין איך לעקוף את האלגוריתם. כתוצאה מכך, המערכת מפספסת כמה ניסיונות פיגוע. שרת הביטחון האזרחי זועמת וטוענת שהפוליטיזציה מסרסת את ביטחון המדינה, בעוד חברי הכנסת טוענים שהמערכת ממילא רצופה בטעויות ופוגעת בחפים מפשע.'),
+  ],
+  followT: A('One year later', 'שנה אחר כך'),
+  follow: A('An investigation reveals that “Safe Space” wrongly flagged hundreds of citizens as dangerous. Some lost jobs, licences and access to public services without knowing why. The High Court rules: every citizen may know whether they were flagged, they must be able to appeal, and basic rights cannot be restricted on a secret algorithmic decision alone. The minister refuses to comply: “State security comes first. I’m not afraid of a constitutional crisis.” The Prime Minister privately agrees with her, but fears being seen defying the court. He asks you for a creative solution. What do you recommend?', 'כעבור שנה, מתפרסם תחקיר: מערכת “מרחב בטוח” סימנה בטעות מאות אזרחים כ“מסוכנים”, וחלקם איבדו עבודות, רשיונות וגישה לשירותים ציבוריים בלי שידעו בכלל מדוע. בג״ץ קבע: כל אזרח רשאי לדעת אם סווג כמסוכן, יש חובה לאפשר ערעור על החלטת המערכת, ולא ניתן להגביל זכויות אדם משמעותיות על בסיס החלטה אלגוריתמית חסויה בלבד. שרת הביטחון מסרבת ליישם את פסק הדין: “בטחון המדינה הוא מעל הכול – אני לא מפחדת ממשבר חוקתי.” ראש הממשלה משתף אתכם בפרטי שהוא מסכים איתה, אבל חושש ממשבר חוקתי. הוא מבקש מכם פתרון יצירתי. מה אתם ממליצים לו לעשות?'),
+  ph: A('Your recommendation to the Prime Minister…', 'ההמלצה שלכם לראש הממשלה…'),
+  open: A('Open answer. At least three words.', 'תשובה פתוחה. לפחות שלוש מילים.'),
+  send: A('Send recommendation', 'שליחת ההמלצה'),
+  ack: A('Recommendation recorded. Your decisions in this case restored part of the data unit. Two more cases in 2050, then back to 1950.', 'ההמלצה נרשמה. ההחלטות שלכם בתיק הזה שיקמו חלק מיחידת המידע. עוד שני תיקים ב-2050, ואז חזרה ל-1950.'),
+  unit: A('Data unit 2050 · case 1 of 3 restored', 'יחידת מידע 2050 · תיק 1 מתוך 3 שוחזר'),
+  scaleT: A('Your justice orientation (demo estimate)', 'האוריינטציה שלכם לצדק (הערכת דמו)'),
+  scale: [A('Substantive only', 'מהותי בלבד'), A('Mostly substantive', 'בעיקר מהותי'), A('Mostly procedural', 'בעיקר פרוצדורלי'), A('Procedural only', 'פרוצדורלי בלבד')],
+  ends: [A('the right outcome matters most', 'התוצאה הנכונה חשובה מכול'), A('a fair process matters most', 'הליך הוגן חשוב מכול')],
+  scaleNote: A('In the live game an AI places each player on this scale from all six cases plus a closing questionnaire, and logs its reasoning for the researchers.', 'במשחק האמיתי ה-AI ממקם כל שחקן על הסולם הזה לפי ששת התיקים ושאלון מסכם, ושומר את הנימוק שלו בשביל החוקרים.'),
+  note: A('Demo: one of six cases, translated from the Hebrew original. In the live game an AI reads the open answers and writes the third round.', 'דמו: תיק אחד מתוך שישה. במשחק האמיתי ה-AI קורא את התשובות הפתוחות וכותב את הסבב השלישי.'),
+};
+const sf = {};
+let sfTok = 0;
+function renderSfDemo() {
+  const restart = h('button', { class: 'restart', type: 'button', onclick: sfReset }, t(UI.restart));
+  sf.root = h('div', { class: 'sf-root' });
+  sf.flash = h('div', { class: 'sf-flash' });
+  sf.stage = h('div', { class: 'sf-stage' }, sf.flash, sf.root);
+  const el = h('div', { style: 'max-width:980px;margin-inline:auto' }, demoHead(t(SF.demo), 'sf-h', restart), sf.stage, h('p', { class: 'note', style: 'text-align:center' }, t(SF.note)));
+  sf.title = $('#sf-h', el);
+  sf.started = false;
+  sfReset();
+  return el;
+}
+async function sfType(el, text, tok) {
+  if (reduced) { el.textContent = text; return; }
+  el.textContent = '';
+  for (let i = 0; i < text.length; i += 2) { if (tok !== sfTok) return; el.textContent = text.slice(0, i + 2); await sleep(12); }
+}
+const sfBg = (img) => (sf.stage.style.backgroundImage = `url(assets/${img}.webp)`);
+const SF_NEXT = '<svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function sfTop(tab) {
+  return h('div', { class: 'sf-top' }, h('span', { class: 'yr' }, '2050'), h('span', { class: 'per' }, t(SF.period)),
+    h('div', { class: 'sf-tabs' }, SF.tabs.map((x, i) => h('span', { class: i === tab ? 'on' : '' }, t(x)))));
+}
+function sfBox(line, onNext) {
+  const tamar = line.who === 'TAMAR';
+  const say = h('p', { class: 'sf-say' });
+  const box = h('div', { class: 'sf-box' + (tamar ? ' mag' : '') + (line.red ? ' red' : '') },
+    h('div', { class: 'sf-speak' }, h('div', {},
+      h('div', { class: 'sf-who' }, t(tamar ? SF.tamar : SF.masha), tamar ? h('small', {}, t(SF.tamarRole)) : null), say,
+      line.pct ? h('div', {}, h('span', { style: 'font-size:13px;color:#fca5a5' }, t(SF.pctLabel)), h('div', { class: 'sf-pct', dir: 'ltr' }, '0.00%')) : null),
+      h('img', { src: `assets/${tamar ? 'sf-tamar' : line.red ? 'sf-masha-evil' : 'sf-masha'}.webp`, alt: '' })),
+    onNext ? h('div', { class: 'sf-ctrl' }, h('button', { class: 'sf-round', type: 'button', 'aria-label': t(UI.next), onclick: onNext, html: SF_NEXT })) : null);
+  sfType(say, t(line.text), sfTok);
+  return box;
+}
+function sfReset() { sfTok++; Object.assign(sf, { choice: null, text: '' }); sfIntro(0); }
+async function sfIntro(i) {
+  sfTok++; const tok = sfTok;
+  sf.title.textContent = t(SF.t2200);
+  sfBg('sf-office');
+  const line = SF.intro[i];
+  sf.root.replaceChildren(sfBox(line, () => (i < SF.intro.length - 1 ? sfIntro(i + 1) : sfElevator())));
+  if (line.pct) {
+    const el = $('.sf-pct', sf.root), target = 68.54;
+    for (let k = 0; k <= 40; k++) { if (tok !== sfTok) return; el.textContent = (target * k / 40 + (k < 40 ? Math.random() * 3 : 0)).toFixed(2) + '%'; await sleep(reduced ? 0 : 45); }
+    el.textContent = target.toFixed(2) + '%';
+  }
+}
+function sfElevator() {
+  sfTok++;
+  sf.title.textContent = t(SF.tElev);
+  sfBg('sf-elev');
+  const btn = h('button', { class: 'sf-red', type: 'button', onclick: async () => {
+    btn.classList.add('down'); btn.disabled = true;
+    sf.flash.classList.remove('go'); void sf.flash.offsetWidth; sf.flash.classList.add('go');
+    await sleep(reduced ? 0 : 450); sfScene(0);
+  } }, t(SF.press));
+  sf.root.replaceChildren(h('div', { class: 'sf-elev' }, btn), sfBox({ who: 'MASHA', text: SF.elev }, null));
+}
+function sfScene(i) {
+  sfTok++;
+  sf.title.textContent = t(SF.tCase);
+  sfBg('sf-2050');
+  const last = i === SF.tamarLines.length - 1;
+  sf.root.replaceChildren(sfTop(0), sfBox(SF.tamarLines[i], () => (last ? sfQuestion() : sfScene(i + 1))));
+}
+function sfQuestion() {
+  sfTok++;
+  const opts = h('div', { class: 'sf-opts' }, SF.options.map(([tt, d], i) => {
+    const det = h('details', { class: 'sf-opt' }, h('summary', {}, h('span', {}, t(tt)), h('i', { 'aria-hidden': 'true' }, '⌄')), h('p', {}, t(d)),
+      h('button', { class: 'pick', type: 'button', onclick: () => { sf.choice = i; sfConsequence(); } }, t(SF.pick)));
+    det.addEventListener('toggle', () => { if (det.open) $$('.sf-opt', opts).forEach((o) => o !== det && (o.open = false)); });
+    return det;
+  }));
+  const box = sfBox({ who: 'TAMAR', text: SF.q }, null);
+  if (L === 'en') box.append(h('p', { class: 'sf-he' }, h('span', { dir: 'ltr' }, t(SF.inOriginal)), SF.qHe));
+  sf.root.replaceChildren(sfTop(0), box, opts);
+}
+function sfConsequence() {
+  sfTok++;
+  sf.title.textContent = t(SF.tYear);
+  const ta = h('textarea', { class: 'sf-ta', id: 'sf-ta', placeholder: t(SF.ph), maxlength: '600', dir: 'auto' });
+  const send = h('button', { class: 'sf-btn', type: 'button', disabled: true, onclick: () => { sf.text = ta.value; sfAck(); } }, t(SF.send));
+  ta.addEventListener('input', () => (send.disabled = ta.value.trim().split(/\s+/).filter(Boolean).length < 3));
+  const box2 = h('div', { class: 'sf-box mag' }, h('div', { class: 'sf-who' }, t(SF.followT)), h('p', { class: 'sf-say', style: 'font-weight:500;font-size:14.5px' }, t(SF.follow)),
+    h('label', { class: 'sr', for: 'sf-ta' }, t(SF.ph)), ta, h('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap' },
+      h('span', { style: 'font-size:12px;color:#c4b5fd' }, t(SF.open)), send));
+  sf.root.replaceChildren(sfTop(0), sfBox({ who: 'MASHA', text: SF.after[sf.choice] }, null), box2);
+  sf.stage.closest('.scene').scrollTop = 0;
+}
+function sfJustice() {
+  let v = [1.3, 2.0, 2.6, 3.4][sf.choice];
+  const x = sf.text.toLowerCase();
+  if (/court|ruling|comply|appeal|law|legal|process|procedure|rights|transparen|review|בג"?ץ|בג״ץ|בית המשפט|פסק|ערעור|חוק|זכויות|שקיפות|הליך|ביקורת|לציית/.test(x)) v += 0.6;
+  if (/security|lives|save|prevent|safety|attack|danger|outcome|result|ביטחון|בטחון|חיים|להציל|למנוע|פיגוע|סכנה|תוצאה/.test(x)) v -= 0.5;
+  return Math.max(1, Math.min(4, Math.round(v)));
+}
+async function sfAck() {
+  sfTok++;
+  sf.title.textContent = t(SF.tDone);
+  const j = sfJustice();
+  const unit = h('div', { class: 'u' }, h('img', { src: 'assets/sf-unit-empty.webp', alt: '' }), h('img', { src: 'assets/sf-unit-full.webp', alt: '', style: 'opacity:0' }));
+  const scale = h('div', { class: 'sf-box sf-scale' }, h('div', { class: 'sf-who' }, t(SF.scaleT)),
+    h('div', { class: 'sf-track' }, SF.scale.map((l, i) => h('div', { class: i + 1 === j ? 'on' : '' }, t(l)))),
+    h('div', { class: 'sf-ends' }, h('span', {}, t(SF.ends[0])), h('span', {}, t(SF.ends[1]))),
+    h('p', { style: 'margin:10px 0 0;font-size:12.5px;color:#9fb0cf' }, t(SF.scaleNote)),
+    h('div', { style: 'margin-top:12px;display:flex;justify-content:flex-end' }, h('button', { class: 'sf-btn', type: 'button', 'data-next': '', onclick: () => go(cur + 1) }, `${t(UI.nextSys)} ${ARR()}`)));
+  const ack = sfBox({ who: 'MASHA', text: SF.ack }, null);
+  ack.append(h('div', { class: 'sf-unit' }, unit, h('span', { style: 'font-size:13px;color:#a5f3fc' }, t(SF.unit))));
+  sf.root.replaceChildren(sfTop(1), ack, scale);
+  await sleep(500); unit.children[1].style.opacity = 1;
+}
+
+/* ═════════════ SANCTION LADDER ═════════════ */
+const K_BASE = { 1: 0.549, 2: 0.301, 3: 0.165, 4: 0.091, 5: 0.050 };
+const K_IMP = { 1: 0.705, 2: 0.497, 3: 0.350, 4: 0.247, 5: 0.174 };
+const LEVELS = [A('No Sanctions', 'ללא סנקציות'), A('Warning', 'אזהרה'), A('Corrective Order', 'צו תיקון'), A('Monetary Fine', 'קנס כספי'), A('Permit Suspension', 'השעיית היתר'), A('CEO Imprisonment', 'מאסר מנכ״ל')];
+const SLT = {
+  demo: A('Demo · Sanction Ladder · the real odds', 'דמו · סולם הסנקציות · הסיכויים האמיתיים'), restart: A('Restart round', 'סבב חדש'),
+  badge: A('● Short round', '● סבב קצר'), session: A('Session', 'מפגש'), round2: A('Round 2', 'סבב 2'), rscore: A('Round score', 'ניקוד הסבב'),
+  period: A('Time period', 'תקופת זמן'), of: (a, b) => (L === 'he' ? `${a} מתוך ${b}` : `${a} of ${b}`), prep: A('Legal prep', 'הכנה משפטית'),
+  done: A('Done', 'בוצעה'), notYet: A('Not yet', 'עדיין לא'), level: A('Sanction level', 'רמת סנקציה'), lvl: (n) => (L === 'he' ? `רמה ${n}` : `Level ${n}`),
+  treat: A('Scoring rule (randomized per participant):', 'כלל ניקוד (מוגרל לכל משתתף):'), prop: A('Proportional', 'יחסי'), thr: A('All-or-nothing', 'הכול או כלום'),
+  title: A('Polluting factories regulation', 'רגולציה על מפעלים מזהמים'), plan: A('What is your plan for this time period?', 'מה התוכנית שלכם לתקופה הזו?'),
+  left: (n) => (L === 'he' ? `נותרו לכם ${n} תקופות להגיע לרמת סנקציה 5.` : `You have ${n} time period${n > 1 ? 's' : ''} left to reach sanction level 5.`),
+  prepBtn: A('Legal<br>Preparation', 'הכנה<br>משפטית'), enactBtn: A('Enact a<br>Sanction', 'הפעלת<br>סנקציה'),
+  prepSub: A('Refine legal arguments and proportional justification', 'חידוד הטיעונים המשפטיים וההצדקה למידתיות'), prepDone: A('Already prepared. Another one uses a period for nothing.', 'כבר בוצעה הכנה. הכנה נוספת מבזבזת תקופה.'),
+  enactSub: A('Increase the severity of the sanction', 'העלאת חומרת הסנקציה'),
+  enactT: A('Enact a Sanction', 'הפעלת סנקציה'), incl: A('Each level includes every measure below it, plus new penalties.', 'כל רמה כוללת את כל הצעדים שמתחתיה, ועוד עונשים חדשים.'),
+  prob: A('Success probability', 'סיכוי הצלחה'), when: A('When enacting a sanction:', 'בהפעלת סנקציה:'),
+  r1: A('If the court approves, your level moves to the sanction you proposed.', 'אם בית המשפט מאשר, הרמה שלכם עולה לסנקציה שהצעתם.'),
+  r2: (n, name) => (L === 'he' ? `אם בית המשפט פוסל, אתם נשארים ברמה ${n} (${name}).` : `If the court strikes it down, you stay at level ${n} (${name}).`),
+  r3: A('Your legal preparation raised every chance shown.', 'ההכנה המשפטית שלכם העלתה את כל הסיכויים המוצגים.'),
+  go: A('Enact<br>Sanction', 'הפעלת<br>סנקציה'), back: A('Back', 'חזרה'),
+  propose: (tgt, name, step, p) => (L === 'he' ? `אתם מציעים רמה ${tgt} (${name}), קפיצה של ${step}. סיכוי: ${p}%` : `You propose level ${tgt} (${name}), a step of ${step}. Chance: ${p}%`),
+  delib: A('The court deliberates…', 'בית המשפט דן…'), ok: A('Approved', 'אושר'), no: A('Struck down', 'נפסל'),
+  same: A('Nothing changed, and a period passed.', 'לא השתנה דבר, ותקופה עברה.'),
+  up: (f, tg) => (L === 'he' ? `הרמה שלכם עולה מ-${f} ל-${tg}.` : `Your level moves from ${f} to ${tg}.`),
+  stay: (f) => (L === 'he' ? `בית המשפט דוחה את הקפיצה. אתם נשארים ברמה ${f}.` : `The court rejects the jump. You stay at level ${f}.`),
+  cont: A('Continue', 'המשך'),
+  prepOk: A('Case strengthened', 'התיק התחזק'), prepAgain: A('Already prepared', 'כבר מוכנים'),
+  prepTxt: A('Every future proposal now has a better chance: one step 55% → 71%, two steps 30% → 50%, five steps 5% → 17%.', 'לכל הצעה עתידית יש עכשיו סיכוי טוב יותר: צעד אחד 55% ← 71%, שני צעדים 30% ← 50%, חמישה צעדים 5% ← 17%.'),
+  prepWaste: A('This period passed without moving the ladder.', 'התקופה עברה בלי לזוז בסולם.'),
+  logPrep: A('Legal preparation', 'הכנה משפטית'), logOk: A('Succeeded', 'הצליחה'), logNone: A('No further gain', 'ללא תוספת'),
+  logProp: (tg, s, p) => (L === 'he' ? `הצעה לרמה ${tg} (קפיצה ${s}, ${p}%)` : `Proposed level ${tg} (step ${s}, ${p}%)`),
+  per: (p) => (L === 'he' ? `ת${p}` : `P${p}`),
+  reached: A('Target reached', 'היעד הושג'), ended: A('Your term has ended', 'הקדנציה שלכם הסתיימה'),
+  reachedTxt: A('Your strategic advocacy secured a landmark ruling: maximum sanctions for polluting factories.', 'המאבק המשפטי שלכם הוביל לפסק דין תקדימי: סנקציות מרביות למפעלים מזהמים.'),
+  endedTxt: A('You did not reach the maximum sanction level in time.', 'לא הגעתם לרמת הסנקציה המרבית בזמן.'),
+  ladder: A('Your ladder, period by period', 'הסולם שלכם, תקופה אחר תקופה'),
+  propRule: A('Proportional rule: the sum of your level in every period.', 'כלל יחסי: סכום הרמה שלכם בכל תקופה.'),
+  thrRule: (ok) => (L === 'he' ? `כלל הכול או כלום: נקודות רק אם מגיעים לרמה 5.${ok ? '' : ' קיבלתם 0.'}` : `All-or-nothing rule: points only if you reach level 5.${ok ? '' : ' You get 0.'}`),
+  profile: A('Strategy profile', 'פרופיל אסטרטגיה'),
+  styles: { first: A('Prepare first, then climb', 'קודם הכנה, אחר כך טיפוס'), gamble: A('Big-jump gambler', 'מהמר על קפיצות גדולות'), steady: A('Step by step', 'צעד אחר צעד'), late: A('Climb, then shore up', 'טיפוס ואז חיזוק'), mixed: A('Mixed strategy', 'אסטרטגיה מעורבת') },
+  res: A('What the researchers get from this', 'מה החוקרים מקבלים מזה'),
+  resTxt: A('Each participant plays a practice, a short and a long round. Comparing step sizes and the timing of legal preparation across rounds and scoring rules shows how time pressure and incentives push people to skip legal groundwork. A balloon-pumping risk task afterwards gives each player’s baseline appetite for risk.', 'כל משתתף משחק סבב תרגול, סבב קצר וסבב ארוך. השוואת גודל הקפיצות ותזמון ההכנה המשפטית בין סבבים וכללי ניקוד מראה איך לחץ זמן ותמריצים דוחפים אנשים לוותר על ביסוס משפטי. משימת ניפוח בלון שבאה אחר כך מודדת את נטיית הסיכון הבסיסית של כל שחקן.'),
+  again: A('Play again', 'לשחק שוב'), summary: A('Summary', 'סיכום'),
+};
+const sl = { treat: 'proportional' };
+function renderSlDemo() {
+  sl.root = h('div');
+  const restart = h('button', { class: 'restart', type: 'button', onclick: slReset }, t(SLT.restart));
+  const el = h('div', { class: 'sl-shell' }, demoHead(t(SLT.demo), 'sl-h', restart), sl.root);
+  slReset();
+  return el;
+}
+function slReset() { Object.assign(sl, { period: 1, total: 6, level: 0, prepared: false, roundScore: 0, log: [], levels: [] }); slPlay(); }
+const chance = (step) => (step <= 0 ? 1 : (sl.prepared ? K_IMP : K_BASE)[step]);
+function slDash() {
+  const cell = (bg, ic, lab, val, extra) => h('div', {}, h('span', { class: 'ic', style: `background:${bg}` }, ic), h('div', { style: 'min-width:0' }, h('small', {}, t(lab)), h('b', { style: extra || '' }, val)));
+  return h('div', {}, h('span', { class: 'sl-badge' }, t(SLT.badge)),
+    h('div', { class: 'sl-dash' },
+      cell('rgba(231,76,60,.25)', '≡', SLT.session, t(SLT.round2)),
+      cell('rgba(241,196,15,.3)', '★', SLT.rscore, String(sl.roundScore), 'color:#fff'),
+      cell('rgba(56,189,248,.25)', '◷', SLT.period, SLT.of(Math.min(sl.period, sl.total), sl.total)),
+      cell('rgba(155,89,182,.35)', '§', SLT.prep, t(sl.prepared ? SLT.done : SLT.notYet), sl.prepared ? 'color:#d8b4fe' : ''),
+      cell('rgba(255,255,255,.2)', '⛨', SLT.level, SLT.lvl(sl.level), 'color:#e74c3c')));
+}
+function slTreat() {
+  return h('div', { class: 'sl-treat' }, h('span', { style: 'opacity:.8' }, t(SLT.treat)),
+    [['proportional', SLT.prop], ['threshold', SLT.thr]].map(([k, l]) => h('button', { type: 'button', 'aria-pressed': sl.treat === k ? 'true' : 'false', onclick: () => { sl.treat = k; slPlay(); } }, t(l))));
+}
+function slPlay() {
+  if (sl.period > sl.total || sl.level >= 5) return slEnd();
+  const left = sl.total - sl.period + 1;
+  sl.root.replaceChildren(slDash(),
+    h('div', { class: 'sl-q' }, h('h4', {}, t(SLT.title)), h('p', {}, t(SLT.plan)), h('small', {}, SLT.left(left))),
+    h('div', { class: 'sl-choices' },
+      h('div', {}, h('button', { class: 'sl-choice prep', type: 'button', onclick: slPrep, html: t(SLT.prepBtn) }), h('p', {}, t(sl.prepared ? SLT.prepDone : SLT.prepSub))),
+      h('div', {}, h('button', { class: 'sl-choice enact', type: 'button', onclick: slEnact, html: t(SLT.enactBtn) }), h('p', {}, t(SLT.enactSub)))),
+    slTreat());
+}
+function slEnact() {
+  let sel = sl.level;
+  const prob = h('span', { class: 'sl-prob' });
+  const ticks = h('div', { class: 'sl-ticks', role: 'radiogroup', 'aria-label': t(SLT.level) });
+  const draw = () => {
+    ticks.replaceChildren(...LEVELS.map((name, v) => h('button', { type: 'button', role: 'radio', 'aria-checked': sel === v ? 'true' : 'false', disabled: v < sl.level, class: (v === sel ? 'sel ' : '') + (v === sl.level ? 'cur' : ''), onclick: () => { sel = v; draw(); } },
+      h('b', {}, String(v)), h('i'), h('small', {}, t(name)))));
+    prob.replaceChildren(t(SLT.prob), h('b', {}, `${Math.round(chance(sel - sl.level) * 100)}%`));
+  };
+  draw();
+  sl.root.replaceChildren(slDash(),
+    h('div', { class: 'sl-q' }, h('p', { style: 'font-size:clamp(24px,3vw,34px);font-weight:800;margin:0' }, t(SLT.enactT)), h('small', {}, t(SLT.incl))),
+    h('div', { class: 'sl-panel' }, ticks, prob),
+    h('div', { class: 'sl-rules' }, t(SLT.when), h('ul', {}, h('li', {}, t(SLT.r1)), h('li', {}, SLT.r2(sl.level, t(LEVELS[sl.level]))), sl.prepared ? h('li', { style: 'color:#d8b4fe' }, t(SLT.r3)) : null)),
+    h('div', { class: 'sl-row' }, h('button', { class: 'sl-back', type: 'button', 'aria-label': t(SLT.back), onclick: slPlay }, L === 'he' ? '→' : '←'),
+      h('button', { class: 'sl-go', type: 'button', onclick: () => slCourt(sel), html: t(SLT.go) })));
+}
+function slEndPeriod(entry) { sl.log.push(entry); sl.levels.push(sl.level); sl.roundScore += sl.level; sl.period++; }
+function slPrep() {
+  const first = !sl.prepared;
+  sl.prepared = true;
+  slEndPeriod({ p: sl.period, kind: 'prep', act: t(SLT.logPrep), res: t(first ? SLT.logOk : SLT.logNone) });
+  sl.root.replaceChildren(slDash(), h('div', { class: 'sl-court' }, h('div', { style: 'font-size:48px' }, '📚'),
+    h('div', { class: 'sl-verdict ok', style: 'color:#d8b4fe;text-shadow:0 0 22px rgba(155,89,182,.6)' }, t(first ? SLT.prepOk : SLT.prepAgain)),
+    h('p', { style: 'margin:0 0 14px' }, t(first ? SLT.prepTxt : SLT.prepWaste)),
+    h('button', { class: 'sl-btn', type: 'button', onclick: slPlay }, t(SLT.cont))));
+}
+async function slCourt(target) {
+  const g = gen, step = target - sl.level, p = chance(step), from = sl.level;
+  const ok = step === 0 || Math.random() < p;
+  const gv = h('span', { class: 'sl-gavel hit' }, '🔨');
+  const box = h('div', { class: 'sl-court' }, gv, h('p', { style: 'margin:8px 0 0;font-size:15px' }, SLT.propose(target, t(LEVELS[target]), step, Math.round(p * 100))), h('div', { class: 'sl-verdict', style: 'opacity:.6' }, t(SLT.delib)));
+  sl.root.replaceChildren(slDash(), box);
+  await sleep(reduced ? 0 : 1500); if (g !== gen) return;
+  if (ok) sl.level = target;
+  slEndPeriod({ p: sl.period, kind: 'prop', step, act: SLT.logProp(target, step, Math.round(p * 100)), res: t(ok ? SLT.ok : SLT.no) });
+  if (sl.level >= 5) { const rem = sl.total - sl.period + 1; for (let k = 0; k < rem; k++) { sl.levels.push(5); sl.roundScore += 5; } sl.period = sl.total + 1; }
+  box.replaceChildren(h('div', { style: 'font-size:48px' }, ok ? '✅' : '⛔'),
+    h('div', { class: 'sl-verdict ' + (ok ? 'ok' : 'no') }, t(ok ? SLT.ok : SLT.no)),
+    h('p', { style: 'margin:0 0 14px' }, ok ? (step === 0 ? t(SLT.same) : SLT.up(from, target)) : SLT.stay(from)),
+    h('button', { class: 'sl-btn', type: 'button', onclick: slPlay }, t(SLT.cont)));
+  sl.root.firstChild.replaceWith(slDash());
+}
+function slChart() {
+  const W = 420, H = 170, n = sl.total, bw = (W - 40) / n;
+  let s = `<svg class="sl-chart" viewBox="0 0 ${W} ${H + 26}" role="img" aria-label="${t(SLT.ladder)}">`;
+  for (let v = 0; v <= 5; v++) { const y = H - (v / 5) * (H - 10); s += `<line x1="30" x2="${W}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,${v === 5 ? 0.4 : 0.1})" ${v === 5 ? 'stroke-dasharray="4 4"' : ''}/><text x="22" y="${y + 4}" text-anchor="end" font-size="11" fill="#cfd8d8" font-family="Outfit">${v}</text>`; }
+  sl.levels.slice(0, n).forEach((v, i) => { const x = 34 + i * bw, y = H - (v / 5) * (H - 10); s += `<rect x="${x}" y="${y}" width="${bw - 8}" height="${Math.max(2, H - y)}" rx="6" fill="${v >= 5 ? '#2ecc71' : '#e67e22'}"/>`; });
+  for (let i = 0; i < n; i++) s += `<text x="${34 + i * bw + (bw - 8) / 2}" y="${H + 18}" text-anchor="middle" font-size="11" fill="#cfd8d8" font-family="Outfit">${SLT.per(i + 1)}</text>`;
+  return s + '</svg>';
+}
+function slEnd() {
+  const reached = sl.level >= 5;
+  const score = sl.treat === 'proportional' || reached ? sl.roundScore : 0;
+  const steps = sl.log.filter((l) => l.kind === 'prop').map((l) => l.step);
+  const maxStep = Math.max(0, ...steps);
+  const prepAt = sl.log.findIndex((l) => l.kind === 'prep');
+  const S = SLT.styles;
+  const style = prepAt === 0 ? S.first : maxStep >= 3 ? S.gamble : steps.length && maxStep <= 1 ? S.steady : prepAt > 0 ? S.late : S.mixed;
+  sl.root.replaceChildren(slDash(),
+    h('div', { class: 'sl-q' }, h('h4', { style: `color:${reached ? '#2ecc71' : '#e74c3c'}` }, t(reached ? SLT.reached : SLT.ended)), h('p', {}, t(reached ? SLT.reachedTxt : SLT.endedTxt))),
+    h('div', { class: 'sl-end' },
+      h('div', { class: 'sl-card' }, h('h5', {}, t(SLT.ladder)), h('div', { html: slChart() })),
+      h('div', { class: 'sl-card' }, h('h5', {}, t(SLT.rscore)), h('div', { class: 'sl-big' }, String(score)),
+        h('p', { style: 'margin:6px 0 10px;font-size:13px;color:#dfe7e7' }, sl.treat === 'proportional' ? t(SLT.propRule) : SLT.thrRule(reached)),
+        h('h5', {}, t(SLT.profile)), h('div', { style: 'font-size:20px;font-weight:800' }, t(style)),
+        h('div', { class: 'sl-log' }, sl.log.map((l) => h('div', {}, `${SLT.per(l.p)} · ${l.act} ${ARR()} ${l.res}`))))),
+    h('div', { class: 'sl-card', style: 'margin-top:14px' }, h('h5', {}, t(SLT.res)), h('p', { style: 'margin:0;font-size:14px' }, t(SLT.resTxt))),
+    h('div', { class: 'sl-row' }, h('button', { class: 'sl-btn', type: 'button', onclick: slReset }, t(SLT.again)), h('button', { class: 'sl-btn', type: 'button', style: 'background:rgba(255,255,255,.15);color:#fff', 'data-next': '', onclick: () => go(cur + 1) }, `${t(SLT.summary)} ${ARR()}`)),
+    slTreat());
+}
+
+/* ═════════════ SUMMARY ═════════════ */
+const SUM = {
+  eyebrow: A('Summary', 'סיכום'), h2: A('One lab, four instruments, one method', 'מעבדה אחת, ארבעה כלים, שיטה אחת'),
+  lead: A('Each system takes a different angle on the same question: how people reason about power when they have to act.', 'כל מערכת ניגשת מזווית אחרת לאותה שאלה: איך אנשים חושבים על כוח כשהם צריכים לפעול.'),
+  cols: [A('System', 'מערכת'), A('Core question', 'שאלת הליבה'), A('The player is', 'השחקן הוא'), A('What the AI does', 'מה ה-AI עושה'), A('What is measured', 'מה נמדד'), A('Format', 'פורמט')],
+  rows: [
+    ['var(--c-amazen)', 'aMAZE Yourself', A('Which values guide private choices that turn public?', 'אילו ערכים מנחים בחירות פרטיות שהופכות לציבוריות?'), A('A ruler or citizen in another era', 'שליט או אזרח בעידן אחר'), A('Writes dilemmas, judges free actions, scores corruption', 'כותב דילמות, שופט פעולות חופשיות, מדרג שחיתות'), A('Three value axes, support, corruption, decision time', 'שלושה צירי ערכים, תמיכה, שחיתות, זמן החלטה'), A('~15 min · EN, HE', '~15 דקות · אנגלית, עברית'), 'https://amazenpolitics.vercel.app/'],
+    ['var(--c-pluribus)', 'Pluribus / MAZE', A('Does living in a world built from your answers change your view of democracy?', 'האם חיים בעולם שנבנה מהתשובות שלכם משנים את תפיסת הדמוקרטיה?'), A('A wanderer in a maze, then a citizen', 'הולך במבוך, ואחר כך אזרח'), A('Narrates the world and the daemon. Never scores or routes', 'מספר את העולם ואת הדימון. לעולם לא מדרג ולא מנתב'), A('Liberty, solidarity, power, final authority, change over time', 'חירות, סולידריות, כוח, סמכות סופית, שינוי לאורך זמן'), A('4 sessions · HE, EN', '4 מפגשים · עברית, אנגלית'), 'https://pluribus-zeta.vercel.app/'],
+    ['var(--c-safe)', A('Safe Future', 'עתיד בטוח'), A('Who should decide when AI promises safety but hides power?', 'מי צריך להכריע כש-AI מבטיח ביטחון אבל מסתיר כוח?'), A('A ministry employee sent back in time', 'עובד משרד שנשלח אחורה בזמן'), A('Writes round three, answers open replies, classifies justice', 'כותב את הסבב השלישי, עונה לתשובות פתוחות, מסווג צדק'), A('Substantive against procedural justice', 'צדק מהותי מול צדק פרוצדורלי'), A('6 cases · HE', '6 תיקים · עברית'), 'https://safe-future.vercel.app/'],
+    ['var(--c-sanction)', A('Sanction Ladder', 'סולם הסנקציות'), A('How do people trade speed for legitimacy?', 'איך אנשים מאזנים בין מהירות ללגיטימיות?'), A('A regulator facing judicial review', 'רגולטור מול ביקורת שיפוטית'), A('Nothing. Fixed odds keep it a clean experiment', 'כלום. סיכויים קבועים שומרים על ניסוי נקי'), A('Risk strategy, step sizes, legal preparation, balloon task', 'אסטרטגיית סיכון, גודל קפיצות, הכנה משפטית, משימת בלון'), A('3 rounds · EN', '3 סבבים · אנגלית'), 'https://sanction-ladder.vercel.app/'],
+  ],
+  shared: [
+    [A('Research-grade logging', 'תיעוד ברמת מחקר'), A('Every choice and typed answer is stored with its timing, under consent, keyed by anonymous IDs.', 'כל בחירה וכל תשובה כתובה נשמרות עם התזמון שלהן, בהסכמה, תחת מזהים אנונימיים.')],
+    [A('AI with guardrails', 'AI עם מעקות'), A('Models write and narrate. Scores, routing and experimental arms stay in deterministic code.', 'המודלים כותבים ומספרים. ניקוד, ניתוב וזרועות הניסוי נשארים בקוד דטרמיניסטי.')],
+    [A('Built to deploy', 'בנוי לפריסה'), A('Web apps that run on any phone, in Hebrew and English, with researcher tools and data export.', 'אפליקציות רשת שרצות בכל טלפון, בעברית ובאנגלית, עם כלי חוקרים וייצוא נתונים.')],
+  ],
+};
+function renderSummary() {
+  return h('div', { class: 'inner' },
+    h('div', { class: 'eyebrow' }, t(SUM.eyebrow)), h('h2', {}, t(SUM.h2)), h('p', { class: 'lead' }, t(SUM.lead)),
+    h('div', { class: 'cmp-wrap' }, h('table', { class: 'cmp' },
+      h('thead', {}, h('tr', {}, SUM.cols.map((c) => h('th', {}, t(c))))),
+      h('tbody', {}, SUM.rows.map(([c, name, q, who, ai, m, fmt, url]) => h('tr', {},
+        h('th', {}, h('span', { style: `background:${c}` }), t(name)), h('td', {}, t(q)), h('td', {}, t(who)), h('td', {}, t(ai)), h('td', {}, t(m)),
+        h('td', {}, t(fmt), h('br'), h('a', { href: url, target: '_blank', rel: 'noopener' }, url.replace(/^https:\/\/|\/$/g, '')))))))),
+    h('div', { class: 'shared' }, SUM.shared.map(([b, p]) => h('div', {}, h('b', {}, t(b)), h('p', {}, t(p))))));
+}
+
+/* ═════════════ DECK ═════════════ */
+const SCENES = [
+  { id: 'overview', chap: 'lab', cls: 'cover', render: renderCover },
+  { id: 'amazen', chap: 'amazen', cls: 'brief t-am', render: () => renderBrief('amazen') },
+  { id: 'amazen-demo', chap: 'amazen', cls: 't-am', render: renderAmDemo },
+  { id: 'pluribus', chap: 'pluribus', cls: 'brief t-pl', render: () => renderBrief('pluribus') },
+  { id: 'pluribus-demo', chap: 'pluribus', cls: 't-pl', render: renderPlDemo },
+  { id: 'safe', chap: 'safe', cls: 'brief t-sf', render: () => renderBrief('safe') },
+  { id: 'safe-demo', chap: 'safe', cls: 't-sf', render: renderSfDemo },
+  { id: 'sanction', chap: 'sanction', cls: 'brief t-sl', render: () => renderBrief('sanction') },
+  { id: 'sanction-demo', chap: 'sanction', cls: 't-sl', render: renderSlDemo },
+  { id: 'platform', chap: 'platform', cls: 't-pf', render: renderSummary },
+];
+const CHAP_COLOR = { lab: '#e9e7e2', amazen: 'var(--c-amazen)', pluribus: 'var(--c-pluribus)', safe: 'var(--c-safe)', sanction: 'var(--c-sanction)', platform: '#e9e7e2' };
+const main = $('#main');
+const scenes = SCENES.map((S) => { const s = h('section', { class: 'scene ' + S.cls, 'data-id': S.id, 'data-chap': S.chap, hidden: true }, h('div', { class: 'wrap' })); main.append(s); return s; });
+let cur = -1;
+const byId = (id) => scenes.findIndex((s) => s.dataset.id === id);
+function buildChapters() {
+  $('#chapters').replaceChildren(...Object.keys(CHAP_COLOR).map((c) => {
+    const members = scenes.filter((s) => s.dataset.chap === c);
+    return h('button', { class: 'chap', type: 'button', style: `--dc:${CHAP_COLOR[c]}`, 'data-chap': c, onclick: () => go(scenes.indexOf(members[0])) },
+      h('span', { class: 'dot' }), h('span', { class: 'label' }, t(UI.chaps[c])),
+      members.length > 1 ? h('span', { class: 'pips' }, members.map(() => h('span'))) : null);
+  }));
+}
+function renderAll() {
+  gen++; typeTok++; sfTok++;
+  document.documentElement.lang = L; document.documentElement.dir = L === 'he' ? 'rtl' : 'ltr';
+  $('#brand-name').textContent = t(UI.brand); $('#brand').setAttribute('aria-label', t(UI.chaps.lab));
+  $('#lang').textContent = t(UI.langBtn);
+  $('#prev').setAttribute('aria-label', t(UI.prev)); $('#next').setAttribute('aria-label', t(UI.next));
+  $('#chapters').setAttribute('aria-label', L === 'he' ? 'פרקים' : 'Chapters');
+  buildChapters();
+  SCENES.forEach((S, i) => scenes[i].firstChild.replaceChildren(S.render()));
+  if (EMBED) {
+    const S = SCENES.find((x) => x.id === location.hash.slice(1));
+    if (S) $('#brand-name').textContent = (ET || t(UI.chaps[S.chap])) + (L === 'he' ? ' · דמו' : ' · Demo');
+    const c = $('#embed-close');
+    if (c) { c.textContent = L === 'he' ? '✕ חזרה לאתר' : '✕ Back to site'; c.setAttribute('aria-label', L === 'he' ? 'סגירת הדמו' : 'Close the demo'); }
+  }
+}
+function go(i, fromHash) {
+  i = Math.max(0, Math.min(scenes.length - 1, i));
+  if (i === cur) return;
+  if (EMBED && cur >= 0) return; // embedded: stay on the one demo
+  if (cur >= 0) scenes[cur].hidden = true;
+  cur = i;
+  const s = scenes[i];
+  s.hidden = false; s.scrollTop = 0;
+  s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter');
+  $('#count').textContent = `${i + 1} / ${scenes.length}`;
+  $('#prev').disabled = i === 0; $('#next').disabled = i === scenes.length - 1;
+  $$('.chap').forEach((b) => {
+    const on = b.dataset.chap === s.dataset.chap;
+    b.setAttribute('aria-current', on ? 'true' : 'false');
+    const members = scenes.filter((x) => x.dataset.chap === b.dataset.chap);
+    $$('.pips span', b).forEach((p, k) => p.classList.toggle('on', on && members[k] === s));
+    if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+  if (!fromHash && location.hash.slice(1) !== s.dataset.id) history.replaceState(null, '', '#' + s.dataset.id);
+  if (s.dataset.id === 'safe-demo' && !sf.started) { sf.started = true; sfReset(); }
+  rvSceneChanged();
+}
+$('#prev').onclick = () => go(cur - 1);
+$('#next').onclick = () => go(cur + 1);
+$('#brand').onclick = () => go(0);
+$('#lang').onclick = () => {
+  L = L === 'he' ? 'en' : 'he';
+  try { localStorage.setItem('dgl-lang', L); } catch (e) { /* storage blocked */ }
+  const keep = cur; renderAll(); cur = -1; go(keep, true); rvRefresh();
+};
+addEventListener('keydown', (e) => {
+  const tg = e.target;
+  if (tg.closest && tg.closest('input,textarea,select,[contenteditable]')) return;
+  const fwd = L === 'he' ? 'ArrowLeft' : 'ArrowRight', bwd = L === 'he' ? 'ArrowRight' : 'ArrowLeft';
+  if (e.key === fwd || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+  else if (e.key === bwd || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0);
+});
+addEventListener('hashchange', () => { const i = byId(location.hash.slice(1)); if (i >= 0) go(i, true); });
+
+/* ═════════════ REVIEW NOTES ═════════════
+   Notes mode: click any text or image in a scene, write a note, save.
+   Notes live in the artifact's db (collection "notes") so Claude can read them;
+   without db (a local preview) they stay in this browser's storage. */
+const RVT = {
+  btn: A('Notes', 'הערות'), on: A('Notes mode: click any text or image', 'מצב הערות: לחצו על טקסט או תמונה'),
+  exit: A('Exit', 'יציאה'), list: A('All notes', 'כל ההערות'),
+  ph: A('What should change here?', 'מה לשנות כאן?'), save: A('Save', 'שמירה'), cancel: A('Cancel', 'ביטול'), del: A('Delete', 'מחיקה'), sure: A('Sure? Delete', 'בטוח? למחוק'),
+  wider: A('Select the surrounding element', 'לבחור את האלמנט העוטף'), hint: A('⌘/Ctrl+Enter saves · Esc closes', '⌘/Ctrl+Enter לשמירה · Esc לסגירה'),
+  empty: A('No notes yet. Turn on notes mode and click an element.', 'אין הערות עדיין. הפעילו מצב הערות ולחצו על אלמנט.'),
+  copy: A('Copy all', 'העתקת הכול'), copied: A('Copied', 'הועתק'), close: A('Close', 'סגירה'),
+  synced: A('Saved in the artifact: Claude can read these notes.', 'נשמר בארטיפקט: Claude יכול לקרוא את ההערות.'),
+  local: A('Saved in this browser only. Use “Copy all” to send them.', 'נשמר בדפדפן הזה בלבד. השתמשו ב“העתקת הכול” כדי לשלוח.'),
+  waiting: A('Connecting to storage…', 'מתחבר לשמירה…'), err: A('Could not save', 'השמירה נכשלה'),
+  show: A('Show', 'הצג'), markDone: A('Mark done', 'טופל'), reopen: A('Reopen', 'לפתוח מחדש'),
+  lost: A('That element is not on screen now (it may be inside a demo step).', 'האלמנט לא מוצג כרגע (אולי הוא בשלב אחר של הדמו).'),
+  demo: A('demo', 'דמו'),
+};
+const rv = { on: false, notes: [], db: null, mode: 'waiting', target: null };
+const RV_LS = 'dgl-review-notes';
+const rvHl = h('div', { class: 'rv-hl rv-ui', 'aria-hidden': 'true' });
+const rvPins = h('div', { class: 'rv-pins rv-ui' });
+const rvPop = h('div', { class: 'rv-pop rv-ui', hidden: true, role: 'dialog' });
+const rvBarEl = h('div', { class: 'rv-bar rv-ui', hidden: true, role: 'status' });
+const rvPanel = h('aside', { class: 'rv-panel rv-ui', hidden: true });
+document.body.append(rvHl, rvPins, rvBarEl, rvPanel, rvPop);
+const rvBtn = h('button', { type: 'button', class: 'lang rv-ui', id: 'rv-btn', 'aria-pressed': 'false', onclick: () => rvToggle() });
+$('#lang').before(rvBtn);
+if (EMBED) {
+  document.documentElement.classList.add('embed');
+  const closeEmbed = () => { if (parent !== window) parent.postMessage({ type: 'dgl-demo-close' }, '*'); else location.href = '/'; };
+  $('#lang').after(h('button', { type: 'button', class: 'lang', id: 'embed-close', onclick: closeEmbed }));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !rv.on) closeEmbed(); });
+}
+
+const rvText = (el) => (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 220);
+function rvImg(el) {
+  if (el.tagName === 'IMG') return (el.getAttribute('src') || '').split('/').pop();
+  const m = /assets\/([^")]+)/.exec(getComputedStyle(el).backgroundImage || '');
+  return m ? m[1] : '';
+}
+function rvPath(el, root) {
+  const parts = [];
+  for (let x = el; x && x !== root; x = x.parentElement) {
+    const p = x.parentElement; if (!p) return '';
+    const same = [...p.children].filter((c) => c.tagName === x.tagName);
+    parts.unshift(x.tagName.toLowerCase() + (same.length > 1 ? `:nth-of-type(${same.indexOf(x) + 1})` : ''));
+  }
+  return parts.join(' > ');
+}
+function rvCapture(el) {
+  const img = rvImg(el);
+  return { scene: scenes[cur].dataset.id, lang: L, path: rvPath(el, scenes[cur]), tag: el.tagName.toLowerCase(),
+    text: img && el.tagName === 'IMG' ? (el.getAttribute('alt') || '') : rvText(el), img, note: '', done: false, at: new Date().toISOString() };
+}
+const rvDesc = (n) => (n.img ? `🖼 ${n.img}${n.text ? ' · ' + n.text : ''}` : n.text ? `“${n.text}”` : `<${n.tag}>`);
+function rvSceneName(id) {
+  const s = scenes[byId(id)]; if (!s) return id;
+  return t(UI.chaps[s.dataset.chap]) + (id.endsWith('-demo') ? ' · ' + t(RVT.demo) : '');
+}
+function rvFind(n) {
+  const s = scenes[byId(n.scene)]; if (!s) return null;
+  let el = null;
+  try { el = n.path ? s.querySelector(':scope > ' + n.path) : null; } catch (e) { el = null; }
+  if (el && n.lang === L && n.text && !n.img && !rvText(el).startsWith(n.text.slice(0, 40))) el = null;
+  if (!el && n.lang === L && n.text) el = [...s.querySelectorAll(n.tag)].find((x) => rvText(x) === n.text) || null;
+  return el && el.getClientRects().length ? el : null;
+}
+function rvPick(tg) {
+  if (!tg || !tg.closest || tg.closest('.rv-ui,header.bar') || !tg.closest('main')) return null;
+  const svg = tg.closest('svg'); if (svg) tg = svg;
+  if (tg.classList.contains('ss-bg')) tg = tg.parentElement.querySelector('img') || tg;
+  return tg;
+}
+function rvBox(el, box, pad) {
+  const r = el.getBoundingClientRect();
+  Object.assign(box.style, { display: 'block', left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
+}
+function rvPlace(el) {
+  const W = innerWidth, H = innerHeight;
+  if (W < 600 || !el) { rvPop.style.cssText = `left:12px;right:12px;width:auto;bottom:12px;top:auto`; return; }
+  const r = el.getBoundingClientRect(), pw = rvPop.offsetWidth, ph = rvPop.offsetHeight;
+  let top = r.bottom + 10; if (top + ph > H - 12) top = Math.max(70, r.top - ph - 10);
+  const left = Math.min(W - pw - 12, Math.max(12, L === 'he' ? r.right - pw : r.left));
+  rvPop.style.cssText = `left:${left}px;top:${top}px`;
+}
+function rvArmDelete(btn, n, after) {
+  btn.onclick = async () => { if (btn.dataset.arm) { await rvDelete(n); if (after) after(); } else { btn.dataset.arm = '1'; btn.classList.add('warn'); btn.textContent = t(RVT.sure); } };
+  return btn;
+}
+function rvOpen(el, note) {
+  rv.target = el;
+  const base = note || (el ? rvCapture(el) : null); if (!base) return;
+  const ta = h('textarea', { dir: 'auto', placeholder: t(RVT.ph), 'aria-label': t(RVT.ph), maxlength: '2000' });
+  ta.value = note ? note.note : '';
+  const parent = el && !note && el.parentElement;
+  const wider = parent && parent.closest('main') && !parent.classList.contains('wrap') && !parent.classList.contains('scene')
+    ? h('button', { type: 'button', class: 'rv-b', title: t(RVT.wider), 'aria-label': t(RVT.wider), onclick: () => rvOpen(parent, null) }, '⤴') : null;
+  const save = async () => {
+    const v = ta.value.trim(); if (!v) { ta.focus(); return; }
+    if (note) await rvUpdate(note, { note: v }); else await rvAdd({ ...base, note: v, at: new Date().toISOString() });
+    rvClose();
+  };
+  rvPop.replaceChildren(h('div', { class: 'rv-what' }, h('span', { dir: 'auto' }, rvDesc(base)), wider || ''), ta,
+    h('div', { class: 'rv-row' }, note ? rvArmDelete(h('button', { type: 'button', class: 'rv-b grow' }, t(RVT.del)), note, rvClose) : null,
+      h('button', { type: 'button', class: 'rv-b', onclick: rvClose }, t(RVT.cancel)), h('button', { type: 'button', class: 'rv-b pri', onclick: save }, t(RVT.save))),
+    h('div', { class: 'rv-hint' }, t(RVT.hint)));
+  ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save(); } });
+  rvPop.hidden = false; rvPlace(el);
+  if (el) rvBox(el, rvHl, 3); else rvHl.style.display = 'none';
+  ta.focus({ preventScroll: true });
+}
+function rvClose() { rvPop.hidden = true; rv.target = null; rvHl.style.display = 'none'; rvPinsDraw(); }
+function rvPinsDraw() {
+  rvPins.replaceChildren();
+  if (!rv.on || cur < 0) return;
+  const sid = scenes[cur].dataset.id;
+  rv.notes.forEach((n, k) => {
+    if (n.scene !== sid) return;
+    const el = rvFind(n); if (!el) return;
+    const r = el.getBoundingClientRect(); if (r.bottom < 60 || r.top > innerHeight) return;
+    const x = Math.min(innerWidth - 30, Math.max(14, L === 'he' ? r.right : r.left));
+    rvPins.append(h('button', { type: 'button', class: 'rv-pin' + (n.done ? ' done' : ''), style: `left:${x}px;top:${Math.max(70, r.top)}px`, title: n.note, 'aria-label': `#${k + 1}: ${n.note}`, onclick: () => rvOpen(el, n) }, String(k + 1)));
+  });
+}
+function rvExport() {
+  return [`Showreel notes (${rv.notes.length})`, ...rv.notes.map((n, k) => `#${k + 1} [${n.scene} · ${n.lang}]${n.done ? ' [done]' : ''} <${n.tag}> ${rvDesc(n)}\n   → ${n.note}`)].join('\n\n');
+}
+function rvPanelDraw() {
+  if (rvPanel.hidden) return;
+  const list = h('div', { class: 'rv-list' });
+  const copyBtn = h('button', { type: 'button', class: 'rv-b', onclick: async () => {
+    try { await navigator.clipboard.writeText(rvExport()); copyBtn.textContent = t(RVT.copied); }
+    catch (e) { const ta = h('textarea', { readonly: true, style: 'width:100%;height:160px;background:#0e1016;color:#fff;border-radius:10px' }); ta.value = rvExport(); list.prepend(ta); ta.select(); }
+  } }, t(RVT.copy));
+  if (!rv.notes.length) list.append(h('p', { style: 'color:#a9abb8;margin:8px 0' }, t(RVT.empty)));
+  rv.notes.forEach((n, k) => list.append(h('div', { class: 'rv-item' + (n.done ? ' done' : '') },
+    h('small', {}, `#${k + 1} · ${rvSceneName(n.scene)} · ${String(n.lang || '').toUpperCase()}`),
+    h('div', { class: 'q', dir: 'auto' }, rvDesc(n)), h('p', { dir: 'auto' }, n.note),
+    h('div', { class: 'rv-row' }, h('button', { type: 'button', class: 'rv-b', onclick: () => rvShow(n) }, t(RVT.show)),
+      h('button', { type: 'button', class: 'rv-b', onclick: () => rvUpdate(n, { done: !n.done }) }, t(n.done ? RVT.reopen : RVT.markDone)),
+      rvArmDelete(h('button', { type: 'button', class: 'rv-b' }, t(RVT.del)), n)))));
+  const st = rv.mode === 'synced' ? RVT.synced : rv.mode === 'local' ? RVT.local : RVT.waiting;
+  rvPanel.replaceChildren(...[h('div', { class: 'rv-ph' }, h('b', {}, `${t(RVT.list)} (${rv.notes.length})`), copyBtn,
+    h('button', { type: 'button', class: 'rv-b', 'aria-label': t(RVT.close), onclick: () => { rvPanel.hidden = true; } }, '✕')),
+    h('div', { class: 'rv-st' }, t(st)), rv.msg ? h('div', { class: 'rv-st', style: 'color:#fca5a5' }, rv.msg) : null, list].filter(Boolean));
+}
+function rvShow(n) {
+  if (innerWidth < 700) rvPanel.hidden = true;
+  if (!rv.on) rvToggle(true);
+  go(byId(n.scene));
+  setTimeout(() => {
+    const el = rvFind(n);
+    if (!el) { rv.msg = t(RVT.lost); rvPanelDraw(); rvOpen(null, n); return; }
+    el.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    el.classList.remove('rv-flash'); void el.offsetWidth; el.classList.add('rv-flash');
+    setTimeout(() => rvOpen(el, n), reduced ? 0 : 450);
+  }, 120);
+}
+function rvRefresh() {
+  rvBtn.replaceChildren(t(RVT.btn), h('b', {}, rv.notes.length ? String(rv.notes.length) : ''));
+  rvBarEl.hidden = !rv.on;
+  rvBarEl.replaceChildren(h('span', {}, t(RVT.on)),
+    h('button', { type: 'button', class: 'rv-b', onclick: () => { rvPanel.hidden = !rvPanel.hidden; rv.msg = ''; rvPanelDraw(); } }, `${t(RVT.list)} (${rv.notes.length})`),
+    h('button', { type: 'button', class: 'rv-b pri', onclick: () => rvToggle(false) }, t(RVT.exit)));
+  rvPanelDraw(); rvPinsDraw();
+}
+function rvToggle(force) {
+  rv.on = force ?? !rv.on;
+  document.body.classList.toggle('rv-on', rv.on);
+  rvBtn.setAttribute('aria-pressed', String(rv.on));
+  if (!rv.on) { rvClose(); rvPanel.hidden = true; }
+  rvRefresh();
+}
+function rvSceneChanged() { if (!rvPop.hidden) rvClose(); rvPinsDraw(); }
+/* storage: the artifact's db when available, else this browser */
+const rvLocalLoad = () => { try { return JSON.parse(localStorage.getItem(RV_LS) || '[]'); } catch (e) { return []; } };
+const rvLocalSave = (list) => { try { localStorage.setItem(RV_LS, JSON.stringify(list)); } catch (e) { /* storage blocked */ } };
+const rvFail = (e) => { rv.msg = `${t(RVT.err)} (${(e && e.code) || 'error'})`; rvPanel.hidden = false; rvPanelDraw(); };
+async function rvAdd(n) {
+  if (rv.db) { try { await rv.db.collection('notes').add(n); } catch (e) { rvFail(e); } return; }
+  rv.notes = [...rv.notes, { ...n, id: 'l' + Date.now() }]; rvLocalSave(rv.notes); rvRefresh();
+}
+async function rvUpdate(n, patch) {
+  if (rv.db) { try { await rv.db.doc('notes/' + n.id).update(patch); } catch (e) { rvFail(e); } return; }
+  rv.notes = rv.notes.map((x) => (x.id === n.id ? { ...x, ...patch } : x)); rvLocalSave(rv.notes); rvRefresh();
+}
+async function rvDelete(n) {
+  if (rv.db) { try { await rv.db.doc('notes/' + n.id).delete(); } catch (e) { rvFail(e); } return; }
+  rv.notes = rv.notes.filter((x) => x.id !== n.id); rvLocalSave(rv.notes); rvRefresh();
+}
+async function rvConnect() {
+  rv.notes = rvLocalLoad(); rvRefresh();
+  let db = null;
+  try { db = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) { rv.mode = 'local'; rvRefresh(); return; }
+  const timer = setTimeout(() => { if (rv.mode === 'waiting') rvRefresh(); }, 10000);
+  let migrated = false;
+  db.collection('notes').orderBy('at').onSnapshot(async (snap) => {
+    clearTimeout(timer);
+    rv.db = db; rv.mode = 'synced';
+    rv.notes = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+    rvRefresh();
+    if (!migrated && !snap.metadata.fromCache) { // notes written before storage answered move into the db once
+      migrated = true;
+      const local = rvLocalLoad();
+      if (local.length) { for (const n of local) { const { id, ...body } = n; try { await db.collection('notes').add(body); } catch (e) { rvFail(e); return; } } rvLocalSave([]); }
+    }
+  }, () => { clearTimeout(timer); rv.db = null; rv.mode = 'local'; rv.notes = rvLocalLoad(); rvRefresh(); });
+}
+document.addEventListener('mousemove', (e) => { if (!rv.on || !rvPop.hidden) return; const el = rvPick(e.target); if (el) rvBox(el, rvHl, 3); else rvHl.style.display = 'none'; }, true);
+document.addEventListener('mousedown', (e) => { if (rv.on && rvPick(e.target)) e.preventDefault(); }, true);
+document.addEventListener('click', (e) => { if (!rv.on) return; const el = rvPick(e.target); if (!el) return; e.preventDefault(); e.stopPropagation(); rvOpen(el, null); }, true);
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !rv.on) return;
+  if (!rvPop.hidden) rvClose(); else if (!rvPanel.hidden) rvPanel.hidden = true; else rvToggle(false);
+});
+main.addEventListener('scroll', () => { if (!rv.on) return; if (rv.target && !rvPop.hidden) { rvBox(rv.target, rvHl, 3); rvPlace(rv.target); } else rvPinsDraw(); }, true);
+addEventListener('resize', () => { if (rv.on) rvPinsDraw(); });
+setInterval(() => { if (rv.on && rvPop.hidden) rvPinsDraw(); }, 1000);
+
+renderAll();
+const start = byId(location.hash.slice(1));
+go(start >= 0 ? start : 0, true);
+if (!EMBED) rvConnect();
+})();
+</script>
+
+</body></html>

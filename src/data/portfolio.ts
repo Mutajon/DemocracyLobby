@@ -29,6 +29,8 @@ export interface PortfolioGame {
   visual: string;
   accent: string;
   href?: string | LocalizedText;
+  /** Scene id of this game's demo inside the showreel served at /demo/ */
+  demo?: string;
 }
 
 export interface RationalePoint {
@@ -109,6 +111,14 @@ export const uiText = {
     he: "כניסה למשחק",
     en: "Enter the game",
   },
+  watchDemo: {
+    he: "צפייה בדמו",
+    en: "Watch the demo",
+  },
+  demoTitle: {
+    he: "דמו",
+    en: "Demo",
+  },
   linkPending: {
     he: "קישור משחק יתווסף בהמשך",
     en: "Game link will be added soon",
@@ -151,6 +161,7 @@ export const games: PortfolioGame[] = [
     },
     visual: "/background2.webp",
     accent: "#d7b947",
+    demo: "amazen-demo",
     href: "https://amazenpolitics.vercel.app/#/lobby",
   },
   {
@@ -176,6 +187,7 @@ export const games: PortfolioGame[] = [
     },
     visual: "/project-assets/pluribus/maze-overview.png",
     accent: "#f0b35b",
+    demo: "pluribus-demo",
     href: {
       he: "https://pluribus-zeta.vercel.app/",
       en: "https://pluribus-zeta.vercel.app/en",
@@ -204,6 +216,7 @@ export const games: PortfolioGame[] = [
     },
     visual: "/project-assets/safe-future/office-outside.webp",
     accent: "#39d5d8",
+    demo: "safe-demo",
     href: "https://safe-future.vercel.app/",
   },
   {
@@ -229,6 +242,7 @@ export const games: PortfolioGame[] = [
     },
     visual: "/screenshots/sanctionladder.png",
     accent: "#e95a47",
+    demo: "sanction-demo",
     href: "https://sanction-ladder.vercel.app/",
   },
 ];
