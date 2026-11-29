@@ -112,12 +112,12 @@ export const uiText = {
     en: "Enter the game",
   },
   watchDemo: {
-    he: "צפייה בדמו",
-    en: "Watch the demo",
+    he: "הדגמה מודרכת",
+    en: "Guided demo",
   },
   demoTitle: {
-    he: "דמו",
-    en: "Demo",
+    he: "הדגמה מודרכת",
+    en: "Guided demo",
   },
   linkPending: {
     he: "קישור משחק יתווסף בהמשך",

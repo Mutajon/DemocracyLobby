@@ -24,8 +24,9 @@
             "p4": "If you're curious about the theory and methods that were used to create this game, or if you would like to access the code to make your own modifications and changes, you can do that in the ",
             "p4_link": "code and methods section.",
             "team_title": "Project Team",
-            "funding": "This project was generously funded by ",
+            "funding": "The project and research are carried out within ",
             "funding_link": "PUMBY",
+            "funding_after": ", funded by Yad Hanadiv",
             "gallery_title": "Take a Peek Inside"
         },
         "game": {

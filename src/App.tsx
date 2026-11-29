@@ -317,11 +317,11 @@ function TextEditorModal({ activeEdit, language, onClose, overrides, updateText 
 }
 
 /** Full-screen overlay that plays one game's demo from the showreel at /demo/. */
-function DemoOverlay({ scene, language, gameName, title, onClose }: { scene: string; language: "he" | "en"; gameName: string; title: string; onClose: () => void }) {
+function DemoOverlay({ scene, language, gameName, fullHref, title, onClose }: { scene: string; language: "he" | "en"; gameName: string; fullHref?: string; title: string; onClose: () => void }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [loaded, setLoaded] = useState(false);
   // The language is fixed when the overlay opens; the demo has its own language switch.
-  const [src] = useState(() => `/demo/index.html?embed=1&lang=${language}&title=${encodeURIComponent(gameName)}#${scene}`);
+  const [src] = useState(() => `/demo/index.html?embed=1&lang=${language}&title=${encodeURIComponent(gameName)}${fullHref ? `&full=${encodeURIComponent(fullHref)}` : ""}#${scene}`);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -805,6 +805,7 @@ function AppContent() {
               <a className="text-[#8d4f31] underline" href="https://pumby.org/" target="_blank" rel="noreferrer">
                 {e("team.fundingLink", t("panels.about.funding_link"))}
               </a>
+              {e("team.fundingAfter", t("panels.about.funding_after"))}
             </p>
           </div>}
         </div>
@@ -850,6 +851,7 @@ function AppContent() {
           scene={activeGame.demo}
           language={language}
           gameName={overrides[`${language}.game.${activeGame.id}.title.hero`] ?? l(activeGame.title)}
+          fullHref={activeHref}
           title={`${overrides[`${language}.game.${activeGame.id}.title.hero`] ?? l(activeGame.title)} · ${l(uiText.demoTitle)}`}
           onClose={closeDemo}
         />
