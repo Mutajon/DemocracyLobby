@@ -534,7 +534,10 @@ body.rv-on main,body.rv-on main *{cursor:crosshair!important}
 .tr-bub .tr-dots i.on{background:#d39b1c}
 .tr-bub .tr-next{border:0;border-radius:999px;background:#1b1d24;color:#fff;font-weight:700;font-size:13.5px;padding:7px 14px;font-family:inherit}
 .tr-bub .tr-next:hover{background:#000}
-.tr-bub .tr-hint{font-size:13px;font-weight:700;color:#9a6a12;display:flex;align-items:center;gap:7px}
+.tr-bub .tr-hint{font-size:12.5px;font-weight:700;color:#9a6a12;display:flex;align-items:center;gap:7px;margin-top:6px}
+.tr-bub .tr-btns{display:flex;align-items:center;gap:6px}
+.tr-bub .tr-back{width:32px;height:32px;border-radius:50%;border:1px solid rgba(0,0,0,.15);background:none;color:#1b1d24;font-size:15px;padding:0;display:grid;place-items:center}
+.tr-bub .tr-back:hover{background:rgba(0,0,0,.06)}
 .tr-bub .tr-hint::before{content:'';width:8px;height:8px;border-radius:50%;background:#e0a21e;animation:trdot 1.2s ease-in-out infinite}
 @keyframes trdot{50%{transform:scale(1.6);opacity:.5}}
 .tr-open{display:inline-flex;align-items:center;gap:6px;color:#f7d96b!important;border-color:rgba(247,217,107,.45)!important}
@@ -905,7 +908,7 @@ const AMT = {
   dayLabel: (n, title) => (L === 'he' ? `יום ${n} · ${title}` : `DAY ${n} · ${title}`),
   epitaph: A('Epitaph · written by AI in the live game', 'מצבה · נכתבת בידי AI במשחק האמיתי'),
   another: A('Try another world', 'לנסות עולם אחר'),
-  note: A('Demo with scripted content: two days instead of seven, three settings out of many. In the live game an AI writes every dilemma and judges custom actions.', 'דמו עם תוכן כתוב מראש: יומיים במקום שבעה, שלוש זירות מתוך רבות. במשחק האמיתי ה-AI כותב כל דילמה ושופט פעולות חופשיות.'),
+  note: A('Demo with scripted content: one day instead of seven, three settings out of many. In the live game an AI writes every dilemma and judges custom actions.', 'דמו עם תוכן כתוב מראש: יום אחד במקום שבעה, שלוש זירות מתוך רבות. במשחק האמיתי ה-AI כותב כל דילמה ושופט פעולות חופשיות.'),
   generic: { up: [A('Likes this', 'אוהבים את זה'), A('Interesting move', 'מהלך מעניין'), A('Proud of you', 'גאה בך')], dn: [A('Not pleased', 'לא מרוצים'), A('Watching you closely', 'עוקבים אחריך מקרוב'), A('Worried about you', 'דואגת לך')], eq: [A('Unmoved', 'אדישים'), A('No comment', 'אין תגובה'), A('Just be safe', 'רק תשמור על עצמך')] },
 };
 const GROUP_IC = [
@@ -1010,7 +1013,7 @@ async function amApply(a, custom, idx) {
   }
   if (g !== gen) return;
   // 2 · the outcome: headline, value poles, corruption
-  const last = am.day === w.days.length - 1;
+  const last = true; // the demo plays one day
   am.out.replaceChildren(h('div', { class: 'am-panel am-out' },
     custom ? h('div', { style: 'font-size:12.5px;color:#7dd3fc' }, t(AMT.ownOk)) : null,
     h('div', { class: 'am-heads' }, h('span', { class: 'am-head' }, t(a.head))),
@@ -1814,74 +1817,104 @@ addEventListener('hashchange', () => { const i = byId(location.hash.slice(1)); i
    (what to do to move on). The tour follows the demo: when the visitor acts, the bubble moves
    to the next step whose state is now on screen; "Next" walks through steps that share a state. */
 const TT = {
-  next: A('Next', 'הבנתי'), done: A('Done', 'סיום'), tour: A('Guided tour', 'סיור מודרך'), close: A('Close the tour', 'סגירת הסיור'),
+  next: A('Next', 'המשך'), back: A('Back', 'חזרה'), done: A('Done', 'סיום'), tour: A('Guided tour', 'סיור מודרך'), close: A('Close the tour', 'סגירת הסיור'),
 };
 const q = (sel) => (cur >= 0 ? $(sel, scenes[cur]) : null);
+/* `show` brings the demo to a step's state, so "Next" can act for the visitor and "Back" can return. */
+const amGoDay = () => { gen++; const w = am.world || tr.amW || 'athens'; tr.amW = w; amReset(); am.world = w; amDay(); };
+const amGoOut = () => { if (!q('.am-actions') || q('.am-out') || am.hist.length) amGoDay(); const b = q('.am-act'); if (b) b.click(); };
+const amGoReflect = () => { if (!am.hist.length) amGoOut(); gen++; amReflect(); };
+const plGoCarto = () => { gen++; typeTok++; pl.shards = 7; plShards(7); plCarto(); };
+const plGoPlato = () => { gen++; typeTok++; pl.shards = 8; plShards(8); pl.fa = null; pl.few = null; plPlato(); };
+const plGoMirror = () => { gen++; if (!pl.fa) pl.fa = 'MANY'; plMirror(); };
+const plGoWorld = () => { gen++; if (!pl.fa) pl.fa = 'MANY'; pl.shards = 9; plShards(9); plWorld(); };
+const sfGoCons = () => { if (sf.choice == null) sf.choice = 0; sfConsequence(); };
+const sfGoScale = () => { if (sf.choice == null) sf.choice = 0; if (!sf.text) sf.text = t(A('Comply with the court and publish how the system works.', 'לציית לבית המשפט ולפרסם איך המערכת עובדת.')); sfAck(); };
+/** Sanction Ladder: play periods without the court animation (one level at a time). */
+function slAuto(n) {
+  for (let k = 0; k < n && sl.period <= sl.total && sl.level < 5; k++) {
+    const target = sl.level + 1, p = chance(1), ok = Math.random() < p;
+    if (ok) sl.level = target;
+    slEndPeriod({ p: sl.period, kind: 'prop', step: 1, act: SLT.logProp(target, 1, Math.round(p * 100)), res: t(ok ? SLT.ok : SLT.no) });
+    if (sl.level >= 5) { const rem = sl.total - sl.period + 1; for (let j = 0; j < rem; j++) { sl.levels.push(5); sl.roundScore += 5; } sl.period = sl.total + 1; }
+  }
+}
+const slFresh = () => sl.period > sl.total || sl.level >= 5;
+const slGoPanel = () => { gen++; if (slFresh()) slReset(); slEnact(); };
+const slGoCourt = () => {
+  if (!q('.sl-panel')) slGoPanel();
+  const ts = $$('.sl-ticks button', scenes[cur]).filter((b) => !b.disabled);
+  (ts[1] || ts[0]).click(); q('.sl-go').click();
+};
+const slGoTreat = () => { gen++; if (slFresh() || !sl.log.length) { slReset(); slAuto(1); } slPlay(); };
+const slGoEnd = () => { gen++; if (!sl.log.length) slAuto(1); slAuto(99); slEnd(); };
 const TOURS = {
   'amazen-demo': [
-    { when: () => q('.am-worlds'), at: () => q('.am-worlds'), hint: A('Pick a world', 'בחרו עולם'),
+    { when: () => q('.am-worlds'), at: () => q('.am-worlds'), show: amReset, hint: A('Or pick a world yourself', 'או בחרו עולם בעצמכם'),
       text: A('Pick one of six worlds, each with a different political system, or propose a world of your own. The demo has three.', 'בחרו אחד משישה עולמות, כל אחד עם מערכת פוליטית אחרת – או הציעו עולם משלכם. בדמו: שלוש דוגמאות.') },
-    { when: () => q('.am-dilemma') && !q('.am-out'), at: () => q('.am-dilemma'),
+    { when: () => q('.am-dilemma') && !q('.am-out'), at: () => q('.am-dilemma'), show: amGoDay,
       text: A('Face dilemmas from the ruler’s side or the citizen’s. In the live game an AI writes every dilemma.', 'התמודדו עם דילמות – מהצד של השליט או מהצד של האזרח. במשחק האמיתי ה-AI כותב כל דילמה.') },
-    { when: () => q('.am-actions') && !q('.am-out'), at: () => q('.am-actions'), keep: () => q('.am-own'), hint: A('Choose an action', 'בחרו פעולה'),
-      text: A('Choose an action, or write your own: the AI checks it fits your role and rates how corrupt it is.', 'בחרו פעולה, או כתבו פעולה משלכם: ה-AI בודק שהיא אפשרית לתפקיד ומדרג את רמת השחיתות שלה.') },
-    { when: () => q('.am-out'), at: () => q('.am-support'),
+    { when: () => q('.am-actions') && !q('.am-out'), at: () => q('.am-actions'), keep: () => q('.am-own'), show: amGoDay, hint: A('Or choose an action yourself', 'או בחרו פעולה בעצמכם'),
+      text: A('Choose an action, or write your own. The AI works out the consequences: the values your choice expresses, and what follows from them.', 'בחרו פעולה, או כתבו פעולה משלכם. מערכת ה-AI מחשבת את ההשלכות: את הערכים שעולים מהבחירה ואת מה שנובע מהם.') },
+    { when: () => q('.am-out'), at: () => q('.am-support'), show: amGoOut,
       text: A('The game reacts: every group responds to your choice, and the next dilemma grows out of it. You have to keep groups and values in balance.', 'המשחק מגיב: כל קבוצה מגיבה לבחירה שלכם, והדילמה הבאה נולדת ממנה. עליכם לאזן בין הקבוצות ובין הערכים.') },
-    { when: () => q('.am-out'), at: () => q('.am-out'), hint: A('Continue to the reflection', 'המשיכו עד ההשתקפות'),
+    { when: () => q('.am-out'), at: () => q('.am-out'), show: amGoOut,
       text: A('Every decision is recorded on value axes: democracy, autonomy, liberalism and more.', 'כל החלטה נרשמת על צירי ערכים: דמוקרטיה, אוטונומיה, ליברליזם ועוד.') },
-    { when: () => q('.am-radar'), at: () => q('.am-radar'),
+    { when: () => q('.am-radar'), at: () => q('.am-radar'), show: amGoReflect,
       text: A('At the end your choices are reflected in the values graph: six poles, three tensions.', 'בסוף, הבחירות שלכם משתקפות בגרף הערכים: שישה קטבים, שלושה מתחים.') },
-    { when: () => q('.am-tomb'), at: () => q('.am-tomb'),
-      text: A('And an epitaph, written by the AI, for what your character left behind.', 'ומצבה שה-AI כותב – על מה שהדמות שלכם השאירה אחריה.') },
+    { when: () => q('.am-reflect'), at: () => q('.am-reflect > div:nth-child(2)'), show: amGoReflect,
+      text: A('The AI analyses every choice made during the game and reflects it back in several ways: what your choices say, a score, the log of decisions, and an epitaph it writes for your character.', 'ה-AI מנתח את כל הבחירות לאורך המשחק ומשקף אותן לשחקן בכמה אופנים: מה הבחירות אומרות, ניקוד, יומן ההחלטות – וגם מצבה שהוא כותב לדמות.') },
   ],
   'pluribus-demo': [
-    { when: () => q('.pl-intro'), at: () => q('.pl-stations'),
+    { when: () => q('.pl-intro'), at: () => q('.pl-stations'), show: plReset,
       text: A('A maze of eight stations. Every character is a research instrument: a questionnaire turned into an encounter.', 'מבוך של שמונה תחנות. כל דמות היא כלי מחקר – שאלון שהפך למפגש.') },
-    { when: () => q('.pl-intro'), at: () => q('.pl-shards'),
+    { when: () => q('.pl-intro'), at: () => q('.pl-shards'), show: plReset,
       text: A('Each station earns a mirror shard. Nine shards assemble a mirror that reflects you back.', 'כל תחנה מזכה בשבר מראה. תשעה שברים מרכיבים מראה שמשקפת אתכם.') },
-    { when: () => q('.pl-intro'), at: () => q('.pl-intro .pl-btn'), hint: A('Enter the maze', 'היכנסו למבוך'),
+    { when: () => q('.pl-intro'), at: () => q('.pl-intro .pl-btn'), show: plReset, hint: A('Or enter the maze yourself', 'או היכנסו למבוך בעצמכם'),
       text: A('In the demo: a short walk and two of the stations.', 'בדמו: הליכה קצרה ושתיים מהתחנות.') },
-    { when: () => q('.mz') && pl.shards === 7, at: () => q('.mz'), hint: A('Find the light', 'מצאו את האור'),
+    { when: () => q('.mz') && pl.shards === 7, at: () => q('.mz'), show: () => { plReset(); plWalk('straight'); }, hint: A('Or find the light yourself', 'או מצאו את האור בעצמכם'),
       text: A('A first-person walk: hands choose the way, wrong turns dead-end, and the map draws your path.', 'הליכה בגוף ראשון: הידיים בוחרות כיוון, יש מבואות סתומים, והמפה משרטטת את הדרך.') },
-    { when: () => q('.pl-power'), at: () => q('.pl-power'),
+    { when: () => q('.pl-power'), at: () => q('.pl-power'), show: plGoCarto,
       text: A('The Cartographer measures power: split 100 points among ten actors. Who should hold power?', 'הקרטוגרף מודד כוח: חלקו 100 נקודות בין עשרה גורמים. למי צריך להיות הכוח?') },
-    { when: () => q('.pl-power'), at: () => q('.pl-band'), keep: () => q('.pl-total .pl-btn'), hint: A('Finish the map', 'סיימו את המפה'),
-      text: A('The citizens’ share sets your power band, one of the inputs that will route you to a world.', 'החלק של הציבור קובע את רצועת הכוח – אחד הנתונים שינתבו אתכם לעולם.') },
-    { when: () => q('.pl-opts'), at: () => q('.pl-opts'), hint: A('Choose an answer', 'בחרו תשובה'),
+    { when: () => q('.pl-power'), at: () => q('.pl-band'), keep: () => q('.pl-total .pl-btn'), show: plGoCarto, hint: A('Or move the sliders and finish', 'או הזיזו את המחוונים וסיימו'),
+      text: A('The citizens’ share sets your power band, one of the inputs that will route you to a personalised world later in the activity.', 'החלק של הציבור קובע את רצועת הכוח – אחד הנתונים שינתבו אתכם לעולם מותאם אישית בהמשך הפעילות.') },
+    { when: () => q('.pl-opts'), at: () => q('.pl-opts'), show: plGoPlato, hint: A('Or answer yourself', 'או ענו בעצמכם'),
       text: A('Plato’s pupil asks the oldest question: who should have the last word?', 'תלמידו של אפלטון שואל את השאלה העתיקה: למי המילה האחרונה?') },
-    { when: () => q('.pl-reading'), at: () => q('.pl-reading'), hint: A('Enter the world', 'היכנסו לעולם'),
+    { when: () => q('.pl-reading'), at: () => q('.pl-reading'), show: plGoMirror,
       text: A('The mirror joins your answers and shows you the tension between them, without judging.', 'המראה מחברת את התשובות ומראה לכם את המתח ביניהן – בלי לשפוט.') },
-    { when: () => q('.pl-map'), at: () => q('.pl-map'),
-      text: A('Your answers route you to one of seven worlds through a table locked in advance. You will live there for a week.', 'התשובות מנתבות אתכם לאחד משבעה עולמות, לפי טבלה שנקבעה מראש. שם תחיו שבוע.') },
-    { when: () => q('.pl-arms'), at: () => q('.pl-arms'),
+    { when: () => q('.pl-map'), at: () => q('.pl-map'), show: plGoWorld,
+      text: A('Your answers route you to one of seven worlds through a table fixed in advance. There, for a week, AI brings up the dilemmas that could arise in the ideal system you designed, and you face them.', 'התשובות מנתבות אתכם לאחד משבעה עולמות, לפי טבלה שנקבעה מראש. שם, בעזרת AI, תתמודדו במשך שבוע עם דילמות שעשויות לעלות במערכת האידיאלית שיצרתם.') },
+    { when: () => q('.pl-arms'), at: () => q('.pl-arms'), show: plGoWorld,
       text: A('Some participants get another person’s world. Weeks later the measures repeat, to see what living in the world changed.', 'חלק מהמשתתפים מקבלים עולם של מישהו אחר. כעבור שבועות המדידות חוזרות – כדי לראות מה החיים בעולם שינו.') },
   ],
   'safe-demo': [
-    { when: () => q('.sf-box') && !q('.sf-red') && !q('.sf-top'), at: () => q('.sf-box'), hint: A('Continue', 'המשיכו'),
-      text: A('Israel, 2200: the AI that runs the state has collapsed. You are the last hope.', 'ישראל, 2200: מערכת ה-AI שמנהלת את המדינה קרסה. אתם התקווה האחרונה.') },
-    { when: () => q('.sf-red'), at: () => q('.sf-red'), hint: A('Press the button', 'לחצו על הכפתור'),
-      text: A('The time elevator sends you to moments of decision in the state’s history.', 'מעלית הזמן שולחת אתכם לרגעי הכרעה בהיסטוריה של המדינה.') },
-    { when: () => q('.sf-tabs') && !q('.sf-opts') && !q('.sf-ta') && !q('.sf-scale'), at: () => q('.sf-tabs'), hint: A('Continue', 'המשיכו'),
-      text: A('2050: three cases on technology, security and democracy. The minister briefs you on the first.', '2050: שלושה תיקים על טכנולוגיה, ביטחון ודמוקרטיה. השרה מציגה לכם את הראשון.') },
-    { when: () => q('.sf-opts'), at: () => q('.sf-opts'), hint: A('Choose a recommendation', 'בחרו המלצה'),
-      text: A('Four recommendations, none of them simply right. Open one and choose.', 'ארבע המלצות, אף אחת לא נכונה לגמרי. פתחו אחת ובחרו.') },
-    { when: () => q('.sf-ta'), at: () => q('.sf-ta'), keep: () => q('.sf-box.mag .sf-btn'), hint: A('Write and send', 'כתבו ושלחו'),
-      text: A('A year later the decision has consequences. Now say, in your own words, what you would do.', 'שנה אחר כך – להחלטה יש מחיר. עכשיו כתבו במילים שלכם מה תעשו.') },
-    { when: () => q('.sf-scale'), at: () => q('.sf-scale'),
-      text: A('Your decisions build a profile: what matters more to you, the right outcome or a fair process?', 'מההחלטות נבנה פרופיל: מה חשוב לכם יותר – התוצאה הנכונה או הליך הוגן?') },
+    { when: () => q('.sf-box') && !q('.sf-red') && !q('.sf-top'), at: () => q('.sf-box'), show: sfReset,
+      text: A('Israel, 2200: the state is run by an AI system, and it has collapsed. Now someone has to go back in time and make critical decisions to restore it.', 'ישראל, 2200: המדינה מנוהלת בידי מערכת AI – והיא קרסה. עכשיו צריך לחזור בזמן ולקבל החלטות קריטיות כדי לשקם אותה.') },
+    { when: () => q('.sf-red'), at: () => q('.sf-red'), show: sfElevator, hint: A('Or press the red button', 'או לחצו על הכפתור האדום'),
+      text: A('Press the button to travel back in time.', 'לוחצים על הכפתור כדי לחזור בזמן.') },
+    { when: () => q('.sf-tabs') && !q('.sf-opts') && !q('.sf-ta') && !q('.sf-scale'), at: () => q('.sf-tabs'), show: () => sfScene(0),
+      text: A('2050, the first case: the player gets the background to the dilemma.', '2050, התיק הראשון: השחקן מקבל את הרקע לדילמה.') },
+    { when: () => q('.sf-opts'), at: () => q('.sf-opts'), show: sfQuestion, hint: A('Or open one and choose', 'או פתחו המלצה ובחרו'),
+      text: A('The player gets a series of possible recommendations.', 'השחקן מקבל סדרה של המלצות אפשריות.') },
+    { when: () => q('.sf-ta'), at: () => q('.sf-root > .sf-box:not(.mag)'), show: sfGoCons,
+      text: A('Choices have consequences: a year later, the decision plays out.', 'לבחירות יש השלכות: שנה אחר כך, ההחלטה מתגלגלת.') },
+    { when: () => q('.sf-ta'), at: () => q('.sf-ta'), keep: () => q('.sf-box.mag .sf-btn'), show: sfGoCons, hint: A('Or write an answer yourself', 'או כתבו תשובה בעצמכם'),
+      text: A('The player can also propose solutions in their own words.', 'השחקן יכול גם להציע פתרונות במילים פתוחות.') },
+    { when: () => q('.sf-scale'), at: () => q('.sf-scale'), show: sfGoScale,
+      text: A('The decisions build a profile: what matters more to the player, the right outcome or a fair process?', 'מההחלטות נבנה פרופיל: מה חשוב לשחקן יותר – התוצאה הנכונה או הליך הוגן?') },
   ],
   'sanction-demo': [
-    { when: () => q('.sl-choices') && sl.period === 1 && !sl.log.length, at: () => q('.sl-dash'),
+    { when: () => q('.sl-choices') && sl.period === 1 && !sl.log.length, at: () => q('.sl-dash'), show: slReset,
       text: A('You are a regulator facing polluting factories. The goal: reach sanction level 5 before time runs out.', 'אתם רגולטורים מול מפעלים מזהמים. המטרה: להגיע לסנקציה ברמה 5 לפני שהזמן נגמר.') },
-    { when: () => q('.sl-choices'), at: () => q('.sl-choices'), hint: A('Choose', 'בחרו'),
-      text: A('Every period you decide: invest in legal preparation, or escalate the sanction now.', 'בכל תקופה מחליטים: להשקיע בהכנה משפטית, או להחמיר את הסנקציה כבר עכשיו.') },
-    { when: () => q('.sl-panel'), at: () => q('.sl-panel'), keep: () => q('.sl-go'), hint: A('Take it to court', 'הגישו לבית המשפט'),
+    { when: () => q('.sl-choices'), at: () => q('.sl-choices'), show: slReset, hint: A('Or choose yourself', 'או בחרו בעצמכם'),
+      text: A('Every period you decide: invest in legal preparation (it takes time, but raises the chance of approval), or escalate the sanction right now (it saves time, but is more likely to fail).', 'בכל תקופה מחליטים: האם להשקיע בהכנה משפטית (שגוזלת זמן אבל מעלה את סיכויי האישור), או להחמיר את הסנקציה כבר עכשיו (שחוסכת זמן אבל בעלת סיכוי גבוה יותר להיכשל).') },
+    { when: () => q('.sl-panel'), at: () => q('.sl-panel'), keep: () => q('.sl-go'), show: slGoPanel, hint: A('Or pick a level and go to court', 'או בחרו רמה והגישו לבית המשפט'),
       text: A('The bigger the jump, the lower the chance the court approves. These are the experiment’s real odds.', 'ככל שהקפיצה גדולה יותר, הסיכוי שבית המשפט יאשר קטן. אלה ההסתברויות האמיתיות של הניסוי.') },
-    { when: () => q('.sl-court'), at: () => q('.sl-court'), hint: A('Continue', 'המשיכו'),
+    { when: () => q('.sl-court'), at: () => q('.sl-court'), show: slGoCourt,
       text: A('The court decides. Legal preparation raises every chance, but it costs a period.', 'בית המשפט מכריע. הכנה משפטית מעלה כל סיכוי – אבל עולה תקופה.') },
-    { when: () => q('.sl-treat') && !q('.sl-end'), at: () => q('.sl-treat'),
+    { when: () => q('.sl-treat') && sl.log.length && !q('.sl-end'), at: () => q('.sl-treat'), show: slGoTreat,
       text: A('The scoring rule is drawn at random: proportional or all-or-nothing. Do harsh incentives push people to skip the groundwork?', 'כלל הניקוד מוגרל: יחסי או הכול-או-כלום. האם תמריץ קיצוני דוחף לוותר על ההכנה?') },
-    { when: () => q('.sl-end'), at: () => q('.sl-end'),
+    { when: () => q('.sl-end'), at: () => q('.sl-end'), show: slGoEnd,
       text: A('Your ladder and decision profile: timing, step size and preparation are what the study measures.', 'הסולם ופרופיל ההחלטות שלכם: תזמון, גודל הצעדים וההכנה – זה מה שהמחקר מודד.') },
   ],
 };
@@ -1901,30 +1934,33 @@ function trOpenBtn(show) {
   }
   if (b) { b.hidden = !show; b.lastChild.textContent = t(TT.tour); }
 }
+const trOnScreen = (S) => S.when() && trVisible(S.at());
+/** Move to step j: if its state is not on screen, bring the demo there first. */
+function trGo(j) {
+  const steps = TOURS[tr.scene]; if (!steps || j < 0 || j >= steps.length) return;
+  if (!trOnScreen(steps[j]) && steps[j].show) { try { steps[j].show(); } catch (e) { /* the demo stays where it is */ } }
+  tr.i = j; tr.shown = -1; trTick();
+}
 function trDraw(steps, scroll) {
   const S = steps[tr.i], el = S.at();
-  const last = tr.i === steps.length - 1, nextReady = !last && steps[tr.i + 1].when() && trVisible(steps[tr.i + 1].at());
+  const last = tr.i === steps.length - 1;
   if (tr.shown !== tr.i || trBub.dataset.lang !== L) {
     tr.shown = tr.i; trBub.dataset.lang = L;
-    const foot = last ? h('button', { class: 'tr-next', type: 'button', onclick: () => { tr.closed[tr.scene] = true; trTick(); } }, t(TT.done))
-      : h('span', { class: 'tr-slot' });
-    trBub.replaceChildren(h('span', { class: 'tr-arrow' }),
+    const end = () => { tr.closed[tr.scene] = true; trTick(); };
+    trBub.replaceChildren(...[h('span', { class: 'tr-arrow' }),
       h('div', { class: 'tr-top' }, h('span', { class: 'tr-n', dir: 'ltr' }, `${tr.i + 1} / ${steps.length}`),
-        h('button', { class: 'tr-x', type: 'button', 'aria-label': t(TT.close), onclick: () => { tr.closed[tr.scene] = true; trTick(); } }, '✕')),
+        h('button', { class: 'tr-x', type: 'button', 'aria-label': t(TT.close), onclick: end }, '✕')),
       h('p', {}, t(S.text)),
-      h('div', { class: 'tr-foot' }, h('span', { class: 'tr-dots' }, steps.map((_, k) => h('i', { class: k === tr.i ? 'on' : '' }))), foot));
+      S.hint ? h('div', { class: 'tr-hint' }, t(S.hint)) : null,
+      h('div', { class: 'tr-foot' }, h('span', { class: 'tr-dots' }, steps.map((_, k) => h('i', { class: k === tr.i ? 'on' : '' }))),
+        h('span', { class: 'tr-btns' },
+          tr.i > 0 ? h('button', { class: 'tr-back', type: 'button', 'aria-label': t(TT.back), title: t(TT.back), onclick: () => trGo(tr.i - 1) }, L === 'he' ? '→' : '←') : null,
+          last ? h('button', { class: 'tr-next', type: 'button', onclick: end }, t(TT.done))
+            : h('button', { class: 'tr-next', type: 'button', onclick: () => trGo(tr.i + 1) }, `${t(TT.next)} ${ARR()}`)))].filter(Boolean));
     trBub.style.display = 'block';
     trBub.classList.remove('in'); void trBub.offsetWidth; trBub.classList.add('in');
     trRing.classList.toggle('pulse', !!S.hint);
     scroll = true;
-  }
-  // the footer: "Next" while the next step is already on screen, otherwise the action that moves the demo on
-  const slot = $('.tr-slot', trBub);
-  if (slot && slot.dataset.mode !== String(nextReady)) {
-    slot.dataset.mode = String(nextReady);
-    slot.replaceChildren(nextReady || !S.hint
-      ? h('button', { class: 'tr-next', type: 'button', disabled: !nextReady || null, style: nextReady ? '' : 'opacity:.35', onclick: () => { tr.i++; trTick(); } }, `${t(TT.next)} ${ARR()}`)
-      : h('span', { class: 'tr-hint' }, t(S.hint)));
   }
   if (scroll) el.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
   trPlace(el, S.keep && S.keep());

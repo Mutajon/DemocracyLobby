@@ -731,7 +731,7 @@ function AppContent() {
                   {activeGame.demo && (
                     <button
                       type="button"
-                      className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/28 bg-white/8 px-5 py-4 text-base font-black text-white transition hover:-translate-y-0.5 hover:border-[#f7d96b] hover:text-[#f7d96b]"
+                      className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#c9a0ff]/40 bg-gradient-to-r from-[#5b21b6] via-[#7c3aed] to-[#a855f7] px-5 py-4 text-base font-black text-[#f7d96b] shadow-[0_8px_28px_rgba(124,58,237,0.45)] transition hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_10px_34px_rgba(168,85,247,0.6)]"
                       onClick={() => setDemoOpen(true)}
                     >
                       <MonitorPlay size={18} />
