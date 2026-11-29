@@ -514,6 +514,32 @@ body.rv-on main,body.rv-on main *{cursor:crosshair!important}
 .rv-item .rv-b{padding:4px 10px;font-size:12px}
 .rv-flash{animation:rvflash 1.4s ease-out 2}
 @keyframes rvflash{0%,100%{outline:0 solid transparent}30%{outline:4px solid #f472b6;outline-offset:3px}}
+/* ── guided tour: one small bubble at a time, pointing at the part of the demo it explains ── */
+.tr-ring{position:fixed;z-index:60;pointer-events:none;border-radius:14px;border:2px solid #f7d96b;box-shadow:0 0 0 4px rgba(247,217,107,.18),0 0 28px rgba(247,217,107,.35);transition:all .35s cubic-bezier(.2,.8,.2,1);display:none}
+.tr-ring.pulse{animation:trpulse 1.8s ease-in-out infinite}
+@keyframes trpulse{50%{box-shadow:0 0 0 9px rgba(247,217,107,.08),0 0 34px rgba(247,217,107,.5)}}
+.tr-bub{position:fixed;z-index:61;width:min(320px,calc(100vw - 24px));background:#fffdf5;color:#1b1d24;border-radius:16px;padding:14px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.06);
+  font-family:Heebo,Inter,var(--f-body);font-size:15px;line-height:1.45;display:none;transition:top .35s cubic-bezier(.2,.8,.2,1),left .35s cubic-bezier(.2,.8,.2,1)}
+.tr-bub.in{animation:trin .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes trin{from{opacity:0;transform:translateY(6px) scale(.97)}}
+.tr-bub .tr-arrow{position:absolute;width:14px;height:14px;background:#fffdf5;transform:rotate(45deg);border-radius:3px}
+.tr-bub .tr-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.tr-bub .tr-n{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:#9a6a12;font-family:var(--f-mono)}
+.tr-bub .tr-x{background:none;border:0;width:26px;height:26px;border-radius:8px;color:#6b6f7b;font-size:16px;line-height:1;padding:0;display:grid;place-items:center}
+.tr-bub .tr-x:hover{background:rgba(0,0,0,.06);color:#1b1d24}
+.tr-bub p{margin:0;font-weight:500}
+.tr-bub .tr-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;min-height:32px}
+.tr-bub .tr-dots{display:flex;gap:4px}
+.tr-bub .tr-dots i{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.14)}
+.tr-bub .tr-dots i.on{background:#d39b1c}
+.tr-bub .tr-next{border:0;border-radius:999px;background:#1b1d24;color:#fff;font-weight:700;font-size:13.5px;padding:7px 14px;font-family:inherit}
+.tr-bub .tr-next:hover{background:#000}
+.tr-bub .tr-hint{font-size:13px;font-weight:700;color:#9a6a12;display:flex;align-items:center;gap:7px}
+.tr-bub .tr-hint::before{content:'';width:8px;height:8px;border-radius:50%;background:#e0a21e;animation:trdot 1.2s ease-in-out infinite}
+@keyframes trdot{50%{transform:scale(1.6);opacity:.5}}
+.tr-open{display:inline-flex;align-items:center;gap:6px;color:#f7d96b!important;border-color:rgba(247,217,107,.45)!important}
+@media (max-width:640px){.tr-bub{left:12px!important;right:12px;width:auto;top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))}.tr-bub.tr-up{top:calc(var(--bar) + 10px + env(safe-area-inset-top,0px))!important;bottom:auto}.tr-bub .tr-arrow{display:none}}
+@media (prefers-reduced-motion:reduce){.tr-ring,.tr-bub{transition:none}.tr-ring.pulse,.tr-bub.in,.tr-bub .tr-hint::before{animation:none}}
 /* ── embedded in the lobby site (?embed) ── */
 html.embed .chapters,html.embed #prev,html.embed #next,html.embed #count,html.embed #rv-btn,html.embed [data-next]{display:none!important}
 html.embed .brand{pointer-events:none}
@@ -1762,6 +1788,7 @@ function go(i, fromHash) {
   if (!fromHash && location.hash.slice(1) !== s.dataset.id) history.replaceState(null, '', '#' + s.dataset.id);
   if (s.dataset.id === 'safe-demo' && !sf.started) { sf.started = true; sfReset(); }
   rvSceneChanged();
+  if (typeof trTick === 'function') setTimeout(trTick, 450);
 }
 $('#prev').onclick = () => go(cur - 1);
 $('#next').onclick = () => go(cur + 1);
@@ -1780,6 +1807,179 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'Home') go(0);
 });
 addEventListener('hashchange', () => { const i = byId(location.hash.slice(1)); if (i >= 0) go(i, true); });
+
+/* ═════════════ GUIDED TOUR ═════════════
+   Each demo has a short tour: one bubble at a time, pointing at the part it explains.
+   A step has `when` (the demo state it belongs to), `at` (its target) and an optional `hint`
+   (what to do to move on). The tour follows the demo: when the visitor acts, the bubble moves
+   to the next step whose state is now on screen; "Next" walks through steps that share a state. */
+const TT = {
+  next: A('Next', 'הבנתי'), done: A('Done', 'סיום'), tour: A('Guided tour', 'סיור מודרך'), close: A('Close the tour', 'סגירת הסיור'),
+};
+const q = (sel) => (cur >= 0 ? $(sel, scenes[cur]) : null);
+const TOURS = {
+  'amazen-demo': [
+    { when: () => q('.am-worlds'), at: () => q('.am-worlds'), hint: A('Pick a world', 'בחרו עולם'),
+      text: A('Pick one of six worlds, each with a different political system, or propose a world of your own. The demo has three.', 'בחרו אחד משישה עולמות, כל אחד עם מערכת פוליטית אחרת – או הציעו עולם משלכם. בדמו: שלוש דוגמאות.') },
+    { when: () => q('.am-dilemma') && !q('.am-out'), at: () => q('.am-dilemma'),
+      text: A('Face dilemmas from the ruler’s side or the citizen’s. In the live game an AI writes every dilemma.', 'התמודדו עם דילמות – מהצד של השליט או מהצד של האזרח. במשחק האמיתי ה-AI כותב כל דילמה.') },
+    { when: () => q('.am-actions') && !q('.am-out'), at: () => q('.am-actions'), keep: () => q('.am-own'), hint: A('Choose an action', 'בחרו פעולה'),
+      text: A('Choose an action, or write your own: the AI checks it fits your role and rates how corrupt it is.', 'בחרו פעולה, או כתבו פעולה משלכם: ה-AI בודק שהיא אפשרית לתפקיד ומדרג את רמת השחיתות שלה.') },
+    { when: () => q('.am-out'), at: () => q('.am-support'),
+      text: A('The game reacts: every group responds to your choice, and the next dilemma grows out of it. You have to keep groups and values in balance.', 'המשחק מגיב: כל קבוצה מגיבה לבחירה שלכם, והדילמה הבאה נולדת ממנה. עליכם לאזן בין הקבוצות ובין הערכים.') },
+    { when: () => q('.am-out'), at: () => q('.am-out'), hint: A('Continue to the reflection', 'המשיכו עד ההשתקפות'),
+      text: A('Every decision is recorded on value axes: democracy, autonomy, liberalism and more.', 'כל החלטה נרשמת על צירי ערכים: דמוקרטיה, אוטונומיה, ליברליזם ועוד.') },
+    { when: () => q('.am-radar'), at: () => q('.am-radar'),
+      text: A('At the end your choices are reflected in the values graph: six poles, three tensions.', 'בסוף, הבחירות שלכם משתקפות בגרף הערכים: שישה קטבים, שלושה מתחים.') },
+    { when: () => q('.am-tomb'), at: () => q('.am-tomb'),
+      text: A('And an epitaph, written by the AI, for what your character left behind.', 'ומצבה שה-AI כותב – על מה שהדמות שלכם השאירה אחריה.') },
+  ],
+  'pluribus-demo': [
+    { when: () => q('.pl-intro'), at: () => q('.pl-stations'),
+      text: A('A maze of eight stations. Every character is a research instrument: a questionnaire turned into an encounter.', 'מבוך של שמונה תחנות. כל דמות היא כלי מחקר – שאלון שהפך למפגש.') },
+    { when: () => q('.pl-intro'), at: () => q('.pl-shards'),
+      text: A('Each station earns a mirror shard. Nine shards assemble a mirror that reflects you back.', 'כל תחנה מזכה בשבר מראה. תשעה שברים מרכיבים מראה שמשקפת אתכם.') },
+    { when: () => q('.pl-intro'), at: () => q('.pl-intro .pl-btn'), hint: A('Enter the maze', 'היכנסו למבוך'),
+      text: A('In the demo: a short walk and two of the stations.', 'בדמו: הליכה קצרה ושתיים מהתחנות.') },
+    { when: () => q('.mz') && pl.shards === 7, at: () => q('.mz'), hint: A('Find the light', 'מצאו את האור'),
+      text: A('A first-person walk: hands choose the way, wrong turns dead-end, and the map draws your path.', 'הליכה בגוף ראשון: הידיים בוחרות כיוון, יש מבואות סתומים, והמפה משרטטת את הדרך.') },
+    { when: () => q('.pl-power'), at: () => q('.pl-power'),
+      text: A('The Cartographer measures power: split 100 points among ten actors. Who should hold power?', 'הקרטוגרף מודד כוח: חלקו 100 נקודות בין עשרה גורמים. למי צריך להיות הכוח?') },
+    { when: () => q('.pl-power'), at: () => q('.pl-band'), keep: () => q('.pl-total .pl-btn'), hint: A('Finish the map', 'סיימו את המפה'),
+      text: A('The citizens’ share sets your power band, one of the inputs that will route you to a world.', 'החלק של הציבור קובע את רצועת הכוח – אחד הנתונים שינתבו אתכם לעולם.') },
+    { when: () => q('.pl-opts'), at: () => q('.pl-opts'), hint: A('Choose an answer', 'בחרו תשובה'),
+      text: A('Plato’s pupil asks the oldest question: who should have the last word?', 'תלמידו של אפלטון שואל את השאלה העתיקה: למי המילה האחרונה?') },
+    { when: () => q('.pl-reading'), at: () => q('.pl-reading'), hint: A('Enter the world', 'היכנסו לעולם'),
+      text: A('The mirror joins your answers and shows you the tension between them, without judging.', 'המראה מחברת את התשובות ומראה לכם את המתח ביניהן – בלי לשפוט.') },
+    { when: () => q('.pl-map'), at: () => q('.pl-map'),
+      text: A('Your answers route you to one of seven worlds through a table locked in advance. You will live there for a week.', 'התשובות מנתבות אתכם לאחד משבעה עולמות, לפי טבלה שנקבעה מראש. שם תחיו שבוע.') },
+    { when: () => q('.pl-arms'), at: () => q('.pl-arms'),
+      text: A('Some participants get another person’s world. Weeks later the measures repeat, to see what living in the world changed.', 'חלק מהמשתתפים מקבלים עולם של מישהו אחר. כעבור שבועות המדידות חוזרות – כדי לראות מה החיים בעולם שינו.') },
+  ],
+  'safe-demo': [
+    { when: () => q('.sf-box') && !q('.sf-red') && !q('.sf-top'), at: () => q('.sf-box'), hint: A('Continue', 'המשיכו'),
+      text: A('Israel, 2200: the AI that runs the state has collapsed. You are the last hope.', 'ישראל, 2200: מערכת ה-AI שמנהלת את המדינה קרסה. אתם התקווה האחרונה.') },
+    { when: () => q('.sf-red'), at: () => q('.sf-red'), hint: A('Press the button', 'לחצו על הכפתור'),
+      text: A('The time elevator sends you to moments of decision in the state’s history.', 'מעלית הזמן שולחת אתכם לרגעי הכרעה בהיסטוריה של המדינה.') },
+    { when: () => q('.sf-tabs') && !q('.sf-opts') && !q('.sf-ta') && !q('.sf-scale'), at: () => q('.sf-tabs'), hint: A('Continue', 'המשיכו'),
+      text: A('2050: three cases on technology, security and democracy. The minister briefs you on the first.', '2050: שלושה תיקים על טכנולוגיה, ביטחון ודמוקרטיה. השרה מציגה לכם את הראשון.') },
+    { when: () => q('.sf-opts'), at: () => q('.sf-opts'), hint: A('Choose a recommendation', 'בחרו המלצה'),
+      text: A('Four recommendations, none of them simply right. Open one and choose.', 'ארבע המלצות, אף אחת לא נכונה לגמרי. פתחו אחת ובחרו.') },
+    { when: () => q('.sf-ta'), at: () => q('.sf-ta'), keep: () => q('.sf-box.mag .sf-btn'), hint: A('Write and send', 'כתבו ושלחו'),
+      text: A('A year later the decision has consequences. Now say, in your own words, what you would do.', 'שנה אחר כך – להחלטה יש מחיר. עכשיו כתבו במילים שלכם מה תעשו.') },
+    { when: () => q('.sf-scale'), at: () => q('.sf-scale'),
+      text: A('Your decisions build a profile: what matters more to you, the right outcome or a fair process?', 'מההחלטות נבנה פרופיל: מה חשוב לכם יותר – התוצאה הנכונה או הליך הוגן?') },
+  ],
+  'sanction-demo': [
+    { when: () => q('.sl-choices') && sl.period === 1 && !sl.log.length, at: () => q('.sl-dash'),
+      text: A('You are a regulator facing polluting factories. The goal: reach sanction level 5 before time runs out.', 'אתם רגולטורים מול מפעלים מזהמים. המטרה: להגיע לסנקציה ברמה 5 לפני שהזמן נגמר.') },
+    { when: () => q('.sl-choices'), at: () => q('.sl-choices'), hint: A('Choose', 'בחרו'),
+      text: A('Every period you decide: invest in legal preparation, or escalate the sanction now.', 'בכל תקופה מחליטים: להשקיע בהכנה משפטית, או להחמיר את הסנקציה כבר עכשיו.') },
+    { when: () => q('.sl-panel'), at: () => q('.sl-panel'), keep: () => q('.sl-go'), hint: A('Take it to court', 'הגישו לבית המשפט'),
+      text: A('The bigger the jump, the lower the chance the court approves. These are the experiment’s real odds.', 'ככל שהקפיצה גדולה יותר, הסיכוי שבית המשפט יאשר קטן. אלה ההסתברויות האמיתיות של הניסוי.') },
+    { when: () => q('.sl-court'), at: () => q('.sl-court'), hint: A('Continue', 'המשיכו'),
+      text: A('The court decides. Legal preparation raises every chance, but it costs a period.', 'בית המשפט מכריע. הכנה משפטית מעלה כל סיכוי – אבל עולה תקופה.') },
+    { when: () => q('.sl-treat') && !q('.sl-end'), at: () => q('.sl-treat'),
+      text: A('The scoring rule is drawn at random: proportional or all-or-nothing. Do harsh incentives push people to skip the groundwork?', 'כלל הניקוד מוגרל: יחסי או הכול-או-כלום. האם תמריץ קיצוני דוחף לוותר על ההכנה?') },
+    { when: () => q('.sl-end'), at: () => q('.sl-end'),
+      text: A('Your ladder and decision profile: timing, step size and preparation are what the study measures.', 'הסולם ופרופיל ההחלטות שלכם: תזמון, גודל הצעדים וההכנה – זה מה שהמחקר מודד.') },
+  ],
+};
+const tr = { scene: null, i: 0, shown: -1, closed: {} };
+const trRing = h('div', { class: 'tr-ring', 'aria-hidden': 'true' });
+const trBub = h('div', { class: 'tr-bub', role: 'dialog', 'aria-live': 'polite' });
+document.body.append(trRing, trBub);
+const trVisible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+function trHide() { trRing.style.display = 'none'; trBub.style.display = 'none'; tr.shown = -1; }
+function trOpenBtn(show) {
+  const head = cur >= 0 ? $('.demo-head', scenes[cur]) : null;
+  if (!head) return;
+  let b = $('.tr-open', head);
+  if (!b && show) {
+    b = h('button', { class: 'restart tr-open', type: 'button', onclick: () => { tr.closed[tr.scene] = false; tr.i = 0; trTick(); } }, '▶ ', h('span'));
+    head.lastChild.prepend(b);
+  }
+  if (b) { b.hidden = !show; b.lastChild.textContent = t(TT.tour); }
+}
+function trDraw(steps, scroll) {
+  const S = steps[tr.i], el = S.at();
+  const last = tr.i === steps.length - 1, nextReady = !last && steps[tr.i + 1].when() && trVisible(steps[tr.i + 1].at());
+  if (tr.shown !== tr.i || trBub.dataset.lang !== L) {
+    tr.shown = tr.i; trBub.dataset.lang = L;
+    const foot = last ? h('button', { class: 'tr-next', type: 'button', onclick: () => { tr.closed[tr.scene] = true; trTick(); } }, t(TT.done))
+      : h('span', { class: 'tr-slot' });
+    trBub.replaceChildren(h('span', { class: 'tr-arrow' }),
+      h('div', { class: 'tr-top' }, h('span', { class: 'tr-n', dir: 'ltr' }, `${tr.i + 1} / ${steps.length}`),
+        h('button', { class: 'tr-x', type: 'button', 'aria-label': t(TT.close), onclick: () => { tr.closed[tr.scene] = true; trTick(); } }, '✕')),
+      h('p', {}, t(S.text)),
+      h('div', { class: 'tr-foot' }, h('span', { class: 'tr-dots' }, steps.map((_, k) => h('i', { class: k === tr.i ? 'on' : '' }))), foot));
+    trBub.style.display = 'block';
+    trBub.classList.remove('in'); void trBub.offsetWidth; trBub.classList.add('in');
+    trRing.classList.toggle('pulse', !!S.hint);
+    scroll = true;
+  }
+  // the footer: "Next" while the next step is already on screen, otherwise the action that moves the demo on
+  const slot = $('.tr-slot', trBub);
+  if (slot && slot.dataset.mode !== String(nextReady)) {
+    slot.dataset.mode = String(nextReady);
+    slot.replaceChildren(nextReady || !S.hint
+      ? h('button', { class: 'tr-next', type: 'button', disabled: !nextReady || null, style: nextReady ? '' : 'opacity:.35', onclick: () => { tr.i++; trTick(); } }, `${t(TT.next)} ${ARR()}`)
+      : h('span', { class: 'tr-hint' }, t(S.hint)));
+  }
+  if (scroll) el.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+  trPlace(el, S.keep && S.keep());
+}
+function trPlace(el, keepEl) {
+  const r = el.getBoundingClientRect(), pad = 6, vw = innerWidth, vh = innerHeight;
+  const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar')) || 58) + 6;
+  const ry = Math.max(top, r.top - pad), rb = Math.min(vh - 4, r.bottom + pad);
+  Object.assign(trRing.style, { display: rb - ry > 8 ? 'block' : 'none', left: `${r.left - pad}px`, top: `${ry}px`, width: `${r.width + pad * 2}px`, height: `${rb - ry}px` });
+  const k = keepEl && keepEl.getBoundingClientRect(); // the button the visitor has to press: never cover it
+  if (vw <= 640) { // phones: a sheet at the bottom of the screen, or at the top when it would hide what it points at
+    const bh = trBub.offsetHeight, sheetTop = vh - bh - 24;
+    const low = (k && k.width && k.bottom > sheetTop) || (r.top + Math.min(r.height, 160) > sheetTop && r.top > top + bh + 24);
+    trBub.classList.toggle('tr-up', !!low);
+    return;
+  }
+  const bw = trBub.offsetWidth, bh = trBub.offsetHeight, arrow = $('.tr-arrow', trBub);
+  const covers = (x, y) => k && k.width && x < k.right + 8 && x + bw > k.left - 8 && y < k.bottom + 8 && y + bh > k.top - 8;
+  const cx = Math.max(12, Math.min(vw - bw - 12, r.left + r.width / 2 - bw / 2));
+  const sideY = Math.max(top + 8, Math.min(vh - bh - 12, ry + Math.min(40, (rb - ry) / 4)));
+  const spots = [
+    vh - rb >= bh + 18 && [cx, rb + 12, 'top'],
+    ry - top >= bh + 18 && [cx, ry - bh - 12, 'bottom'],
+    vw - r.right >= bw + 24 && [r.right + 14, sideY, 'left'], // a tall target: beside it
+    r.left >= bw + 24 && [r.left - bw - 14, sideY, 'right'],
+  ].filter(Boolean);
+  const [x, y, side] = spots.find(([sx, sy]) => !covers(sx, sy)) || spots[0] || [cx, Math.max(top + 8, Math.min(vh - bh - 12, ry + 12)), null];
+  trBub.style.left = `${x}px`; trBub.style.top = `${y}px`;
+  if (side === 'top' || side === 'bottom') {
+    const ax = Math.max(14, Math.min(bw - 28, r.left + r.width / 2 - x - 7));
+    Object.assign(arrow.style, { display: 'block', left: `${ax}px`, top: side === 'top' ? '-6px' : 'auto', bottom: side === 'bottom' ? '-6px' : 'auto' });
+  } else if (side) {
+    Object.assign(arrow.style, { display: 'block', top: '22px', bottom: 'auto', left: side === 'left' ? '-6px' : `${bw - 8}px` });
+  } else arrow.style.display = 'none';
+}
+function trTick() {
+  const id = cur >= 0 ? scenes[cur].dataset.id : null, steps = TOURS[id];
+  if (id !== tr.scene) { tr.scene = id; tr.i = 0; tr.shown = -1; }
+  if (!steps) { trHide(); return; }
+  trOpenBtn(!!tr.closed[id]);
+  if (tr.closed[id] || rv.on || document.hidden) { trHide(); return; }
+  // the demo restarted: back to the first step
+  if (tr.i > 0 && steps[0].when() && !steps[tr.i].when()) tr.i = 0;
+  // the visitor moved the demo on: jump to the first later step whose state is on screen
+  if (!steps[tr.i].when() || !trVisible(steps[tr.i].at())) {
+    const j = steps.findIndex((s, k) => k > tr.i && s.when() && trVisible(s.at()));
+    if (j > 0) tr.i = j;
+  }
+  const S = steps[tr.i];
+  if (!S.when() || !trVisible(S.at())) { trHide(); return; }
+  trDraw(steps);
+}
+setInterval(trTick, 350);
+main.addEventListener('scroll', () => { if (tr.shown >= 0) { const S = (TOURS[tr.scene] || [])[tr.i]; const el = S && S.at(); if (el) trPlace(el, S.keep && S.keep()); } }, true);
+addEventListener('resize', () => { if (tr.shown >= 0) trTick(); });
 
 /* ═════════════ REVIEW NOTES ═════════════
    Notes mode: click any text or image in a scene, write a note, save.
